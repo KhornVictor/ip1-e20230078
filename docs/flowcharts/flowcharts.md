@@ -5,7 +5,9 @@
 **Interactive Board (Figma FigJam):** <https://www.figma.com/board/u4qoBWZdT11hqqw6G0XFdS/Recipe-Sharing?node-id=0-1&p=f&t=6FWeJaG59X3uUFeD-0>
 
 > [!NOTE]
-> These flowcharts refine and standardize all user, authorization, moderation, and full-stack data flows against [SPEC.md](./SPEC.md), [DECISIONS.md](../DECISIONS.md), [ProjectProposal.pdf](../ProjectProposal.pdf), and the UI components in `frontend/src/`. They can be rendered directly in GitHub/VS Code Markdown previews and mirrored onto the Figma FigJam board.
+> These flowcharts refine and standardize all user, authorization, moderation, and full-stack data flows against [SPEC.md](../SPEC.md), [DECISIONS.md](../../DECISIONS.md), [ProjectProposal.pdf](../../ProjectProposal.pdf), and the UI components in `frontend/src/`. They can be rendered directly in GitHub/VS Code Markdown previews and mirrored onto the Figma FigJam board.
+>
+> Detailed breakdowns: [filter.md](./filter.md) (Search, Filter & Sort) · [paganation.md](./paganation.md) (Pagination & Boundary Handling)
 
 ---
 
@@ -15,7 +17,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **1. Master Navigation & Role Map** | Entry, views, role boundaries, 404 fallback | `US-01`–`US-10` | Guest, Member, Admin | `App.vue`, `HomeScreen.vue`, `AppNavbar.vue`, `AdminSidebar.vue` |
 | **2. Authentication & RBAC Guards** | Register, login, JWT, `401` / `403` / `404` checks | `US-09` | Guest, Member, Admin | `LoginScreen.vue`, `CardLoginCard.vue`, `NotificationCard.vue` |
-| **3. Discovery, Search, Filter & Detail** | Visibility rules, filters, pagination, recipe detail, 404 | `US-01`, `US-02`, `US-03`, `US-10` | Guest, Member, Admin | `HomeScreen.vue`, `HeroBanner.vue`, `RecipeCard.vue`, `RecipeDetail.vue` |
+| **3. Discovery, Search, Filter & Detail** | Overview + breakdowns in [filter.md](./filter.md) & [paganation.md](./paganation.md) | `US-01`, `US-02`, `US-03`, `US-10` | Guest, Member, Admin | `HomeScreen.vue`, `HeroBanner.vue`, `RecipeCard.vue`, `RecipeDetail.vue` |
 | **4. Recipe Authoring (CRUD)** | Create recipe form, validation, ownership edit/delete | `US-04`, `US-05` | Guest, Member, Admin | `RecipeFormModal.vue`, `RecipeDetail.vue` |
 | **5. Social Engagement** | Bookmark favorites, follow chefs, upsert reviews | `US-06`, `US-07` | Guest, Member, Admin | `RecipeDetail.vue`, `HomeScreen.vue` |
 | **6. Content Moderation & States** | Flag recipe, admin queue, hide/restore/dismiss states | `US-07`, `US-08` | Member, Admin | `RecipeDetail.vue`, `DataTable.vue`, `AdminSidebar.vue` |
@@ -113,6 +115,11 @@ flowchart TD
 ## 3. Recipe Discovery, Search, Filter & Detail Flow (`US-01`, `US-02`, `US-03`, `US-10`)
 
 Covers role-based recipe visibility (`PUBLISHED` vs `HIDDEN`), real-time keyword search across title/description/ingredients, category & dietary tag filters, sorting, pagination, empty states, and recipe detail navigation.
+
+> [!TIP]
+> See the dedicated sub-flowcharts for implementation and edge-case details:
+> - **Search, Visibility, Filters & Sorting:** [filter.md](./filter.md)
+> - **Pagination, Clamping & Limit Testing:** [paganation.md](./paganation.md)
 
 ```mermaid
 flowchart TD
@@ -334,7 +341,7 @@ sequenceDiagram
 
 ## 8. Recommendations to Upgrade the Figma FigJam Board
 
-To keep the Figma board synchronized with [SPEC.md](./SPEC.md) and ready for Checks 2–6:
+To keep the Figma board synchronized with [SPEC.md](../SPEC.md) and ready for Checks 2–6:
 
 1. **Add Missing Spec Flows to the Board:**
    - **404 Not Found (`US-10`):** Add a terminal/recovery flow from invalid URLs or unknown `/recipes/:id` back to Discover/Categories.
