@@ -34,7 +34,7 @@
 | Dimension | Previous Approach (Stateless Only) | Implemented Hybrid Auth (`15m` Access + `7d` Refresh) | Security Improvement |
 | :--- | :--- | :--- | :--- |
 | **Access Token Lifetime** | Long-lived (`1h` / `7d` JWT) | Short-lived (`15m` JWT default via `JWT_EXPIRES_IN=15m`) | Shrinks leaked Bearer token abuse window to 15 minutes |
-| **Session Persistence** | Only stateless JWT (`7d` or re-login) | Stateful `7d` opaque random token (`48` bytes = `96` hex chars) stored in PostgreSQL `refresh_tokens` | Allows server-side session termination & instant forced logout |
+| **Session Persistence** | Only stateless JWT (`7d` or re-login) | **Hybrid**: Stateless `GET /auth/me` + `15m` JWT, paired with stateful `7d` `refresh_tokens` in PostgreSQL | Zero DB queries per protected API request while retaining revocable sessions |
 | **Token Storage (DB)** | None (stateless) | Stores `SHA-256(refreshToken)` in `token_hash` column (never plaintext secret) | Database read leak or backup dump cannot forge refresh cookies |
 | **Token Storage (Browser)** | Client-managed / vulnerable if `localStorage` used | `accessToken` in Pinia RAM only (`useAuthStore`); `refresh_token` in `HttpOnly` cookie (`SameSite=Strict`, `Secure` in prod/HTTPS) | XSS scripts cannot read `HttpOnly` cookie and find nothing in `localStorage` |
 | **Cookie Path Scoping** | N/A | Scoped to `Path=/api/v1/auth` (covers `/api/v1/auth/refresh` and `/api/v1/auth/logout` only) | Refresh cookie is never transmitted to `/api/v1/public`, `/user`, `/member`, or `/admin` |
@@ -268,13 +268,11 @@ flowchart TD
         L5 --> L6(["Return 200 OK loggedOut = true"])
     end
 
-    subgraph MeFlow ["GET /api/v1/auth/me"]
-        G1(["Passes AuthenticationMiddleware + JwtAuthGuard + RolesGuard"]) --> G2["Read user.id strictly from verified @CurrentUser() JWT claim"]
-        G2 --> G3["UsersRepository.findById(user.id)"]
-        G3 --> G4{"User found in DB?"}
-        G4 -->|No| G5(["401 UnauthorizedException: Authenticated user no longer exists"])
-        G4 -->|Yes| G6["SharedDataService.sanitizeUser(user) omits passwordHash"]
-        G6 --> G7(["Return 200 OK user profile"])
+    subgraph MeFlow ["GET /api/v1/auth/me (Stateless JWT Claims)"]
+        G1(["Passes AuthenticationMiddleware + JwtAuthGuard + RolesGuard"]) --> G2["Read verified user claims from @CurrentUser() req.user"]
+        G2 --> G3{"user.id claim present?"}
+        G3 -->|No| G4(["401 UnauthorizedException: Invalid authentication token payload"])
+        G3 -->|Yes| G5(["Return 200 OK id, email, name, role without querying PostgreSQL"])
     end
 ```
 

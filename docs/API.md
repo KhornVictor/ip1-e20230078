@@ -40,7 +40,7 @@ Routes are mounted via `src/app.routes.ts` -> `src/resources/resource.routes.ts`
 | `POST` | `/api/v1/auth/login` | Public | Body `{ email, password }` | `200` | `400`, `401` | Authenticate, set `HttpOnly` `refresh_token` cookie (`7d`), return `15m` `{ accessToken, user }` |
 | `POST` | `/api/v1/auth/refresh` | Public | Cookie `refresh_token` | `200` | `401` | Rotate hashed refresh token (or revoke all on reuse/expiry) & return fresh `15m` `{ accessToken, user }` |
 | `POST` | `/api/v1/auth/logout` | Public | Cookie `refresh_token` | `200` | — | Revoke token in PostgreSQL (`revoked: true`) & clear `refresh_token` cookie |
-| `GET` | `/api/v1/auth/me` | `USER`, `MEMBER`, `ADMIN` | Bearer JWT | `200` | `401` | Return authenticated session user from PostgreSQL |
+| `GET` | `/api/v1/auth/me` | `USER`, `MEMBER`, `ADMIN` | Bearer JWT | `200` | `401` | Return stateless authenticated session claims from verified JWT |
 
 ### R4 · Public (`/api/v1/public/*`)
 | Method | Path | Body / Query | Success | Errors | Description |
