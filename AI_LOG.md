@@ -13,3 +13,10 @@ Asked: Redesign the `HomeScreen.vue` hero section based on the provided rounded 
 Kept: Modular `frontend/src/components/ui/hero/HeroBanner.vue` component reusing `src/assets/bg.jpg`, sage/olive green gradient scrim, bottom-left headline/CTA, and bottom-right glass stat card wired to live `mockRecipes` and `mockUsers` counts.
 Rejected: Hard-coding static numbers or duplicating hero markup directly inside `HomeScreen.vue`.
 Checked by: Ran `npm run lint` and `npm run build` (`vue-tsc --build` + `vite build`) in `frontend/`.
+
+## 2026-11-27 · Flowchart-Driven NestJS Backend API & 4-Role Pipeline
+Tool: Antigravity (Gemini)
+Asked: Read the API Request lifecycle flowchart images, split the backend into 4 roles (`Public`, `User`, `Member`, `Admin`) with route files (`app.routes.ts`, `resource.routes.ts`, `r1-admin`..`r4-public`), consolidate all services into `src/services/` and all repositories into `src/repositories/`, and enforce prefix-based auth/role middleware.
+Kept: Centralized `src/services/` (`SharedDataService` + all domain services), centralized `src/repositories/` (`BaseRepository` + all Sequelize repositories), shared DTOs in `src/common/dto/`, 4 role modules (`r1-admin` `/api/v1/admin/*`, `r2-member` `/api/v1/member/*`, `r3-user` `/api/v1/user/*`, `r4-public` `/api/v1/public/*`) registered under `/api/v1` via `RouterModule` in `app.routes.ts` and `resource.routes.ts`, unified `ROUTE_POLICIES` enforced by `AuthenticationMiddleware` + `RouteAuthorizationMiddleware`, updated `.documentation/docs/API.md` & `backend/requests.http`, and 4-role Jest unit + Supertest e2e tests.
+Rejected: Duplicating services/repositories inside each role folder or keeping scattered per-feature modules; avoided `any` return types in DTO transforms or e2e assertions, and used `bcryptjs` over native `bcrypt` to avoid Windows C++ build dependencies while keeping compatible bcrypt password hashes.
+Checked by: Ran `tsc -p tsconfig.build.json --noEmit --incremental false` (0 errors), `eslint "{src,apps,libs,test}/**/*.ts"` (0 errors), `npm test`, and `npm run test:e2e` (in-memory repository overrides; live PostgreSQL run pending local `.env` credentials).

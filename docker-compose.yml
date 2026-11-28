@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cookshare-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-victor}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-081323442}
+      POSTGRES_DB: ${DB_DATABASE:-cookshare}
+    ports:
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      - cookshare_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U $${POSTGRES_USER:-victor} -d $${POSTGRES_DB:-cookshare}",
+        ] 
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - cookshare-net
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: cookshare-pgadmin
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-victorkhorn@admin.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin123}
+    ports:
+      - "${PGADMIN_PORT:-5050}:80"
+    volumes:
+      - cookshare_pgadmin_data:/var/lib/pgadmin
+    networks:
+      - cookshare-net
+
+volumes:
+  cookshare_pgdata:
+  cookshare_pgadmin_data:
+
+networks:
+  cookshare-net:
+    driver: bridge
