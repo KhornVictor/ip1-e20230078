@@ -1,0 +1,246 @@
+@host = http://localhost:3000
+@baseUrl = {{host}}/api/v1
+@userToken = replace-with-auth-user-jwt
+@memberToken = replace-with-member-jwt
+@adminToken = replace-with-admin-jwt
+@recipeId = 00000000-0000-0000-0000-000000000000
+@categoryId = 00000000-0000-0000-0000-000000000000
+@chefId = 00000000-0000-0000-0000-000000000000
+@userId = 00000000-0000-0000-0000-000000000000
+@reviewId = 00000000-0000-0000-0000-000000000000
+@reportId = 00000000-0000-0000-0000-000000000000
+
+### =====================================================
+### ROOT & HEALTH
+### =====================================================
+
+### Health check (Public)
+GET {{host}}/health
+
+### =====================================================
+### R5 - AUTH ROUTES (/api/v1/auth/*)
+### =====================================================
+
+### Register Auth User (Public -> 201)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Sokha Lim",
+  "email": "sokha.lim@example.com",
+  "password": "Password123!"
+}
+
+### Register Invalid Body (Validation Pipe -> 400)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "not-an-email",
+  "password": "123"
+}
+
+### Login (Public -> 200)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "victor.khorn@student.itc.edu.kh",
+  "password": "CookShare123!"
+}
+
+### Login Wrong Credentials (401)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "victor.khorn@student.itc.edu.kh",
+  "password": "wrong-password"
+}
+
+### Auth Me (401 without token)
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{userToken}}
+
+### Refresh Access Token (uses HttpOnly refresh_token cookie -> 200)
+POST {{baseUrl}}/auth/refresh
+
+### Logout (revokes refresh token & clears cookie -> 200)
+POST {{baseUrl}}/auth/logout
+
+### =====================================================
+### R4 - PUBLIC ROUTES (/api/v1/public/*)
+### =====================================================
+
+### Browse & Search Published Recipes (Public)
+GET {{baseUrl}}/public/recipes?q=kroeung&difficulty=MEDIUM&sort=latest&page=1&limit=9
+
+### Browse Recipes Invalid Query (400)
+GET {{baseUrl}}/public/recipes?page=0&limit=500
+
+### Get Recipe Detail & Public Reviews (Public)
+GET {{baseUrl}}/public/recipes/{{recipeId}}
+###
+GET {{baseUrl}}/public/recipes/{{recipeId}}/reviews
+
+### Unknown Recipe (404)
+GET {{baseUrl}}/public/recipes/11111111-1111-4111-8111-111111111111
+
+### List Categories, Tags, Chef Profile (Public)
+GET {{baseUrl}}/public/categories
+###
+GET {{baseUrl}}/public/tags
+###
+GET {{baseUrl}}/public/chefs/{{chefId}}
+
+### =====================================================
+### R3 - AUTH USER ROUTES (/api/v1/user/* -> USER | MEMBER | ADMIN)
+### =====================================================
+
+### Get Profile (401 without token)
+GET {{baseUrl}}/user/me
+Authorization: Bearer {{userToken}}
+
+### Update Own Profile Name
+PATCH {{baseUrl}}/user/me
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "name": "Sokha Updated"
+}
+
+### List Saved Favorites
+GET {{baseUrl}}/user/favorites
+Authorization: Bearer {{userToken}}
+
+### Toggle Favorite Recipe
+POST {{baseUrl}}/user/recipes/{{recipeId}}/favorite
+Authorization: Bearer {{userToken}}
+
+### Upsert Review (1 per user per recipe)
+POST {{baseUrl}}/user/recipes/{{recipeId}}/reviews
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "rating": 5,
+  "comment": "Balanced aroma and great texture!"
+}
+
+### Toggle Follow Chef
+POST {{baseUrl}}/user/chefs/{{chefId}}/follow
+Authorization: Bearer {{userToken}}
+
+### Submit Moderation Report
+POST {{baseUrl}}/user/recipes/{{recipeId}}/report
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "violationCategory": "Food Safety",
+  "reason": "Missing safe minimum cooking temperature"
+}
+
+### =====================================================
+### R2 - MEMBER ROUTES (/api/v1/member/* -> MEMBER | ADMIN)
+### =====================================================
+
+### List My Recipes (403 for basic USER, 200 for MEMBER)
+GET {{baseUrl}}/member/recipes
+Authorization: Bearer {{memberToken}}
+
+### Create Recipe (Member/Admin -> 201, 403 for USER, 401 without token)
+POST {{baseUrl}}/member/recipes
+Authorization: Bearer {{memberToken}}
+Content-Type: application/json
+
+{
+  "title": "Kampot Pepper Crab",
+  "description": "Fresh blue crab wok-tossed with green Kampot peppercorns and garlic.",
+  "cookingTimeMinutes": 30,
+  "difficulty": "MEDIUM",
+  "categoryId": "{{categoryId}}",
+  "ingredients": [
+    { "name": "Blue swimmer crab", "quantity": 800, "unit": "g" },
+    { "name": "Green Kampot peppercorns", "quantity": 2, "unit": "tbsp" }
+  ],
+  "steps": [
+    { "instruction": "Clean and section the crabs cleanly." },
+    { "instruction": "Stir-fry aromatics and crushed Kampot pepper, then toss crabs until glazed." }
+  ]
+}
+
+### Update Own Recipe
+PATCH {{baseUrl}}/member/recipes/{{recipeId}}
+Authorization: Bearer {{memberToken}}
+Content-Type: application/json
+
+{
+  "cookingTimeMinutes": 35
+}
+
+### Delete Own Recipe
+DELETE {{baseUrl}}/member/recipes/{{recipeId}}
+Authorization: Bearer {{memberToken}}
+
+### =====================================================
+### R1 - ADMIN ROUTES (/api/v1/admin/* -> ADMIN ONLY)
+### =====================================================
+
+### List All Users (403 for USER/MEMBER)
+GET {{baseUrl}}/admin/users
+Authorization: Bearer {{adminToken}}
+
+### Promote/Demote User Role
+PATCH {{baseUrl}}/admin/users/{{userId}}/role
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "role": "MEMBER"
+}
+
+### Create Category
+POST {{baseUrl}}/admin/categories
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Noodles & Rice",
+  "description": "Traditional rice and noodle specialties"
+}
+
+### Create Tag
+POST {{baseUrl}}/admin/tags
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Vegetarian"
+}
+
+### Admin Moderation Queue & Action
+GET {{baseUrl}}/admin/moderation?status=PENDING
+Authorization: Bearer {{adminToken}}
+###
+PATCH {{baseUrl}}/admin/moderation/{{reportId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "action": "HIDE_RECIPE"
+}
+
+### Admin Hide/Restore Any Recipe & Delete Inappropriate Review
+PATCH {{baseUrl}}/admin/recipes/{{recipeId}}/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "status": "PUBLISHED"
+}
+###
+DELETE {{baseUrl}}/admin/reviews/{{reviewId}}
+Authorization: Bearer {{adminToken}}

@@ -1,0 +1,27 @@
+[
+  {
+    "id": "22222222-2222-4222-8222-222222222001",
+    "name": "Khmer Traditional",
+    "description": "Authentic Cambodian heritage dishes"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222002",
+    "name": "Soups & Stews",
+    "description": "Fragrant broths and slow-simmered stews"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222003",
+    "name": "Stir-Fries & Mains",
+    "description": "Quick wok-seared plates and main courses"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222004",
+    "name": "Desserts & Sweets",
+    "description": "Tropical coconut sweets and puddings"
+  },
+  {
+    "id": "22222222-2222-4222-8222-222222222005",
+    "name": "Salads & Starters",
+    "description": "Fresh herbs, salads, and light appetizers"
+  }
+]

@@ -1,0 +1,13 @@
+[
+  { "id": "66666666-6666-4666-8666-666666666001", "stepNumber": 1, "instruction": "Saute kroeung paste and dissolved prahok in oil for 2 minutes until fragrant.", "recipeId": "44444444-4444-4444-8444-444444444001" },
+  { "id": "66666666-6666-4666-8666-666666666002", "stepNumber": 2, "instruction": "Toss in catfish and roasted rice powder, then pour in stock and bring to a boil.", "recipeId": "44444444-4444-4444-8444-444444444001" },
+  { "id": "66666666-6666-4666-8666-666666666003", "stepNumber": 3, "instruction": "Simmer pumpkin and papaya until tender, season with fish sauce and moringa leaves.", "recipeId": "44444444-4444-4444-8444-444444444001" },
+  { "id": "66666666-6666-4666-8666-666666666004", "stepNumber": 1, "instruction": "Marinate beef cubes with oyster sauce, garlic, and Kampot pepper for 20 minutes.", "recipeId": "44444444-4444-4444-8444-444444444002" },
+  { "id": "66666666-6666-4666-8666-666666666005", "stepNumber": 2, "instruction": "Sear beef over high heat for 2 minutes and serve over watercress with lime-pepper dip.", "recipeId": "44444444-4444-4444-8444-444444444002" },
+  { "id": "66666666-6666-4666-8666-666666666006", "stepNumber": 1, "instruction": "Whisk yellow kroeung, coconut cream, egg, and fish sauce into a smooth custard.", "recipeId": "44444444-4444-4444-8444-444444444003" },
+  { "id": "66666666-6666-4666-8666-666666666007", "stepNumber": 2, "instruction": "Fold in fish, ladle into banana leaf cups, and steam for 20 minutes.", "recipeId": "44444444-4444-4444-8444-444444444003" },
+  { "id": "66666666-6666-4666-8666-666666666008", "stepNumber": 1, "instruction": "Simmer bruised lemongrass and galangal for 5 minutes, add prawns and lime juice.", "recipeId": "44444444-4444-4444-8444-444444444004" },
+  { "id": "66666666-6666-4666-8666-666666666009", "stepNumber": 1, "instruction": "Steam soaked sticky rice for 20 minutes, fold in sweet coconut milk, and serve with mango.", "recipeId": "44444444-4444-4444-8444-444444444005" },
+  { "id": "66666666-6666-4666-8666-666666666010", "stepNumber": 1, "instruction": "Pound garlic and chilies, toss with shredded papaya, lime juice, and roasted peanuts.", "recipeId": "44444444-4444-4444-8444-444444444006" },
+  { "id": "66666666-6666-4666-8666-666666666011", "stepNumber": 1, "instruction": "Soak unwashed mushrooms briefly in cold water.", "recipeId": "44444444-4444-4444-8444-444444444007" }
+]

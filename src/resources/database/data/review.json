@@ -1,0 +1,37 @@
+[
+  {
+    "id": "77777777-7777-4777-8777-777777777001",
+    "rating": 5,
+    "comment": "Roasted pounded rice gives this Samlor Korko an unmistakable authentic aroma!",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444444001"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777777002",
+    "rating": 5,
+    "comment": "Clear proportions and balanced seasoning.",
+    "userId": "11111111-1111-4111-8111-111111111003",
+    "recipeId": "44444444-4444-4444-8444-444444444001"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777777003",
+    "rating": 5,
+    "comment": "Searing the beef in small batches keeps it super tender.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444444002"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777777004",
+    "rating": 5,
+    "comment": "Velvety texture and rich coconut flavor.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444444003"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777777005",
+    "rating": 4,
+    "comment": "Quick weeknight soup with great brightness.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444444004"
+  }
+]

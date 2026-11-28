@@ -1,0 +1,30 @@
+[
+  {
+    "id": "11111111-1111-4111-8111-111111111001",
+    "email": "victor.khorn@student.itc.edu.kh",
+    "name": "Victor Khorn",
+    "password": "CookShare123!",
+    "role": "MEMBER"
+  },
+  {
+    "id": "11111111-1111-4111-8111-111111111002",
+    "email": "sophea.pich@example.com",
+    "name": "Sophea Pich",
+    "password": "CookShare123!",
+    "role": "MEMBER"
+  },
+  {
+    "id": "11111111-1111-4111-8111-111111111003",
+    "email": "moderator@cookshare.itc.kh",
+    "name": "Dara Chan",
+    "password": "CookShare123!",
+    "role": "ADMIN"
+  },
+  {
+    "id": "11111111-1111-4111-8111-111111111004",
+    "email": "user@cookshare.itc.kh",
+    "name": "Sokha Lim",
+    "password": "CookShare123!",
+    "role": "USER"
+  }
+]
