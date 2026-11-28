@@ -12,7 +12,7 @@ Routes are mounted via `src/app.routes.ts` -> `src/resources/resource.routes.ts`
 | Tier | Folder | Route Prefix | Required Auth (`Middleware`) | Allowed Roles (`Routes` & `@Roles`) | Responsibilities |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Public** | `r4-public` | `/api/v1/public/*` (+ `/`, `/health`) | Optional JWT (`401` if invalid token sent) | Guest & All | Browse published recipes, categories, tags, chef profiles, public reviews |
-| **Auth** | `r5-auth` | `/api/v1/auth/*` | Public on `/login` & `/register`; Required JWT on `/me` | Guest on `/login` & `/register`; All auth roles on `/me` | Register new `USER`, authenticate JWT, read authenticated session identity |
+| **Auth** | `r5-auth` | `/api/v1/auth/*` | Public on `/login`, `/register`, `/refresh`, `/logout`; Required JWT on `/me` | Guest on public auth endpoints; All auth roles on `/me` | Register `USER`, login (`15m` JWT + `7d` `HttpOnly` refresh cookie), rotate/revoke refresh tokens, read `/me` |
 | **User (Auth User)** | `r3-user` | `/api/v1/user/*` | Required (`401` without JWT) | `USER`, `MEMBER`, `ADMIN` | View/edit own profile, bookmark favorites, follow chefs, rate/review recipes, report recipes |
 | **Member** | `r2-member` | `/api/v1/member/*` | Required (`401` without JWT) | `MEMBER`, `ADMIN` (`403` for `USER`) | Create, list own, update, and delete authored recipes (with ingredients, steps, tags) |
 | **Admin** | `r1-admin` | `/api/v1/admin/*` | Required (`401` without JWT) | `ADMIN` (`403` for `USER`/`MEMBER`) | Manage user roles, master categories/tags, hide/restore/edit/delete any recipe, moderate reports, delete reviews |
@@ -34,11 +34,13 @@ Routes are mounted via `src/app.routes.ts` -> `src/resources/resource.routes.ts`
 | `GET` | `/health` | Public | `200` | — | Service health check |
 
 ### R5 · Auth (`/api/v1/auth/*`)
-| Method | Path | Access | Body | Success | Errors | Description |
+| Method | Path | Access | Body / Cookie | Success | Errors | Description |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `POST` | `/api/v1/auth/register` | Public | `{ name, email, password }` | `201` | `400`, `409` | Register new `USER` with bcrypt hash & JWT |
-| `POST` | `/api/v1/auth/login` | Public | `{ email, password }` | `200` | `400`, `401` | Authenticate & return JWT + sanitized user |
-| `GET` | `/api/v1/auth/me` | `USER`, `MEMBER`, `ADMIN` | — | `200` | `401` | Return authenticated session user |
+| `POST` | `/api/v1/auth/register` | Public | Body `{ name, email, password }` | `201` | `400`, `409` | Register new `USER`, set `HttpOnly` `refresh_token` cookie, return `{ accessToken, user }` |
+| `POST` | `/api/v1/auth/login` | Public | Body `{ email, password }` | `200` | `400`, `401` | Authenticate, set `HttpOnly` `refresh_token` cookie (`7d`), return `15m` `{ accessToken, user }` |
+| `POST` | `/api/v1/auth/refresh` | Public | Cookie `refresh_token` | `200` | `401` | Rotate hashed refresh token (or revoke all on reuse/expiry) & return fresh `15m` `{ accessToken, user }` |
+| `POST` | `/api/v1/auth/logout` | Public | Cookie `refresh_token` | `200` | — | Revoke token in PostgreSQL (`revoked: true`) & clear `refresh_token` cookie |
+| `GET` | `/api/v1/auth/me` | `USER`, `MEMBER`, `ADMIN` | Bearer JWT | `200` | `401` | Return authenticated session user from PostgreSQL |
 
 ### R4 · Public (`/api/v1/public/*`)
 | Method | Path | Body / Query | Success | Errors | Description |
