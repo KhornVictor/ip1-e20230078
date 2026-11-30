@@ -1,3 +1,32 @@
+# Check 4 (+ Hybrid Auth, 227-Recipe Seed & Full-Stack 4-Role Integration)
+Tag: check-4   Commit: <pending>
+
+## Done (copy the checklist, tick what works)
+- [x] Hybrid Auth implemented end-to-end: `15m` stateless JWT access tokens in Pinia RAM (`useAuthStore`), `7d` SHA-256 `HttpOnly` `SameSite=Strict` (`Path=/api/v1/auth`) refresh tokens in PostgreSQL (`RefreshTokenModel`, `RefreshTokensRepository`), rotation & reuse detection (`AuthService`, `AuthController`), and single-flight `401` interceptor (`frontend/src/api/api.ts`)
+- [x] Security documentation refactored into modular `.documentation/docs/security/` (`README.md`, `comparison.md`, `request-pipeline.md`, `token-rotation.md`, `frontend-client.md`)
+- [x] Catalog query fixed with `separate: true` collection includes in `RecipesRepository` (`findCatalog`, `findDetailById`), plus `[5XX]` structured diagnostics (`formatInternalErrorDetail`) in `GlobalExceptionFilter`
+- [x] Expanded seed dataset to `227` recipes (`2774` total records across 11 JSON files) and rewrote `SeedService` to skip conflicting rows and insert only missing records transactionally
+- [x] Frontend redesigned into layered architecture (`services/` -> `requests/` -> `hooks/` -> `pages/{public,user,member,admin,account}/` + `router/index.ts`) wired to live NestJS `/api/v1/{auth,public,user,member,admin}` endpoints
+- [x] Polished UI & navigation architecture (`2026-11-28`–`2026-11-29`): `.documentation/docs/render/page.md` Mermaid render docs, modular `router/{auth,app}.routes.ts`, `AuthPage.vue` wired directly to `CardLoginCard.vue`, modern `AppFooter.vue`, `ExplorePage.vue` staggered/hover animations + collapsible Category Filters drawer (`showFilterDrawer`), and aligned `AppNavbar.vue` + `AdminSidebar.vue` shell (`AppShellLayout.vue`)
+- [x] Verified latest build & static checks (`2026-11-30`): backend (`tsc --noEmit`, `eslint`, `npm test` 4 suites / 26 tests, `npm run test:e2e` 6 tests) and frontend (`vue-tsc`, `oxlint` 65 files, `eslint`, `vite build` 1880 modules; `vitest run` 8/9 passed)
+- [x] `AI_LOG.md`, `CHECK.md`, and `DECISIONS.md` updated
+- [ ] Update/remove obsolete `hides the navbar when scrolling down and reveals it when scrolling up` test in `frontend/src/__tests__/App.spec.ts:94` (now that `AppShellLayout.vue` keeps the navbar fixed) so `vitest run` returns `9/9`
+- [ ] Run backend (`npm run seed` / `npm run start:dev`) and frontend (`npm run dev`) together against live PostgreSQL for manual end-to-end QA
+- [ ] Small commits with meaningful messages, tag `check-4` pushed
+
+## AI use this period (2-3 main AI_LOG entries)
+- **2026-11-28 · Hybrid Auth Rotation, Catalog Query Fix, 5XX Logging & Conflict-Safe 227-Recipe Seeding**: Added `RefreshTokenModel` + rotation/reuse detection, split security docs into `.documentation/docs/security/`, fixed `RecipesRepository` includes + `[5XX]` error logging, expanded `recipe.json` to 227 recipes (`2774` total records), and made `SeedService` conflict-safe.
+- **2026-11-28 · Render Architecture Docs, AuthPage Rewire, Modern Footer & Explore Animations**: Wrote Mermaid page-render docs (`.documentation/docs/render/page.md`), built `AppFooter.vue`, rewired `AuthPage.vue` to `CardLoginCard.vue`, modularized `router/{auth,app}.routes.ts`, and added staggered transitions across `ExplorePage.vue`, `HeroBanner.vue`, and `RecipeCard.vue`.
+- **2026-11-29 · Collapsible Explore Filter Drawer & Always-Visible Navbar Shell**: Collapsed Tags and Difficulty/Sort/Status controls behind a Category-bar toggle menu with drawer animation (`showFilterDrawer`), separated public hero/footer from signed-in scrollable recipe exploration, and removed `@scroll` navbar hiding in `AppShellLayout.vue`.
+
+## One decision I made and why
+- Stored `15m` JWT access tokens strictly in Pinia memory paired with `7d` SHA-256 `HttpOnly` refresh cookies (`Path=/api/v1/auth`), layered the Vue client into `services/` -> `requests/` -> `hooks/` with modular route splits, and collapsed secondary Explore filters into an on-demand drawer while scoping card stagger delays only to `.recipe-grid-enter-active` so both security and UI responsiveness stay high.
+
+## What I would show if asked to explain one thing
+- Open `.documentation/docs/render/page.md` alongside `ExplorePage.vue` and `AppShellLayout.vue` to walk through how routes split via `auth.routes.ts` / `app.routes.ts`, how `hydrateAuthSessionOnce` + `api.ts` recover expired sessions on `401`, and how signed-in roles toggle the animated Filter drawer above an internally scrolling `.thin-scrollbar` recipe grid.
+
+---
+
 # Check 3 (+ Backend Persistence & Auth Pipeline)
 Tag: check-3   Commit: <pending>
 
