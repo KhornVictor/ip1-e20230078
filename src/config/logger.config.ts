@@ -24,6 +24,13 @@ function createPrettyStream() {
 
       const req = log.req as { method?: string; url?: string } | undefined;
       const res = log.res as { statusCode?: number } | undefined;
+      const err = log.err as { message?: string; stack?: string } | undefined;
+      const trace =
+        typeof log.trace === 'string'
+          ? log.trace
+          : typeof log.stack === 'string'
+            ? log.stack
+            : err?.stack;
       const responseTime =
         typeof log.responseTime === 'number'
           ? Math.round(log.responseTime)
@@ -34,14 +41,19 @@ function createPrettyStream() {
         const status = formatStatus(res.statusCode, colors);
         const timing =
           responseTime !== undefined ? colors.gray(`(${responseTime}ms)`) : '';
-        return `${colors.magenta('[HTTP]')} ${method} ${req.url} -> ${status} ${timing}`.trim();
+        const errSuffix =
+          res.statusCode >= 500 && err?.message
+            ? ` ${colors.red(`| ${err.message}`)}`
+            : '';
+        return `${colors.magenta('[HTTP]')} ${method} ${req.url} -> ${status} ${timing}${errSuffix}`.trim();
       }
 
-      if (context) {
-        return `${colors.yellow(`[${context}]`)} ${msg}`;
+      const line = context ? `${colors.yellow(`[${context}]`)} ${msg}` : msg;
+      if (typeof log.level === 'number' && log.level >= 50 && trace) {
+        return `${line}\n${colors.red(trace)}`;
       }
 
-      return msg;
+      return line;
     },
   });
 }

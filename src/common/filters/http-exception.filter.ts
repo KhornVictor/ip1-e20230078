@@ -112,6 +112,49 @@ function parseSequelizeOrUnknownError(exception: unknown): ParsedException {
   };
 }
 
+interface ErrorWithDbDetails extends Error {
+  parent?: { message?: string; code?: string };
+  original?: { message?: string; code?: string };
+  sql?: string;
+}
+
+function formatInternalErrorDetail(exception: unknown): {
+  summary: string;
+  stack?: string;
+} {
+  if (exception instanceof Error) {
+    const dbErr = exception as ErrorWithDbDetails;
+    const dbMsg = dbErr.parent?.message ?? dbErr.original?.message;
+    const dbCode = dbErr.parent?.code ?? dbErr.original?.code;
+
+    const parts = [
+      `${exception.name}: ${exception.message}`,
+      dbMsg && dbMsg !== exception.message
+        ? `db=${dbMsg}${dbCode ? ` (${dbCode})` : ''}`
+        : undefined,
+      dbErr.sql ? `sql=${dbErr.sql}` : undefined,
+    ].filter((part): part is string => Boolean(part));
+
+    return {
+      summary: parts.join(' | '),
+      stack: exception.stack,
+    };
+  }
+
+  let serialized = 'Unknown non-Error exception';
+  if (typeof exception === 'string') {
+    serialized = exception;
+  } else {
+    try {
+      serialized = JSON.stringify(exception) ?? serialized;
+    } catch {
+      serialized = 'Unserializable exception value';
+    }
+  }
+
+  return { summary: serialized };
+}
+
 /**
  * Flowchart Error Branch: Filter Exception Error -> Request Error (4XX) / 401 / 403
  * -> Response Structure.
@@ -131,10 +174,10 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         : parseSequelizeOrUnknownError(exception);
 
     if (parsed.statusCode >= 500) {
-      const stack = exception instanceof Error ? exception.stack : undefined;
+      const detail = formatInternalErrorDetail(exception);
       this.logger.error(
-        `Unhandled error on ${request.method} ${request.originalUrl}: ${parsed.message}`,
-        stack,
+        `[5XX] ${request.method} ${request.originalUrl} (${parsed.statusCode}) -> ${detail.summary}`,
+        detail.stack,
       );
     }
 

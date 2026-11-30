@@ -335,6 +335,46 @@ describe('API Flowchart 4-Role Pipeline Units', () => {
       );
     });
 
+    it('logs specific underlying exception details for 5XX errors while returning generic HTTP body', () => {
+      const filter = new GlobalExceptionFilter();
+      const loggerErrorSpy = jest
+        .spyOn(
+          (filter as unknown as { logger: { error: jest.Mock } }).logger,
+          'error',
+        )
+        .mockImplementation(() => undefined);
+      const json = jest.fn();
+      const status = jest.fn().mockReturnValue({ json });
+
+      const host = {
+        switchToHttp: () => ({
+          getResponse: () => ({ status }),
+          getRequest: () => ({
+            method: 'GET',
+            originalUrl: '/api/v1/public/recipes',
+          }),
+        }),
+      } as unknown as Parameters<GlobalExceptionFilter['catch']>[1];
+
+      const rootErr = new Error('Unable to find a valid association');
+      filter.catch(rootErr, host);
+
+      expect(status).toHaveBeenCalledWith(500);
+      expect(json).toHaveBeenCalledWith(
+        expect.objectContaining({
+          success: false,
+          statusCode: 500,
+          message: 'Internal server error',
+        }),
+      );
+      expect(loggerErrorSpy).toHaveBeenCalledWith(
+        expect.stringContaining(
+          '[5XX] GET /api/v1/public/recipes (500) -> Error: Unable to find a valid association',
+        ),
+        rootErr.stack,
+      );
+    });
+
     it('wraps successful controller data via ResponseStructureInterceptor', async () => {
       const interceptor = new ResponseStructureInterceptor();
       const ctx = {

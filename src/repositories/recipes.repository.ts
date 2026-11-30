@@ -83,11 +83,14 @@ export class RecipesRepository extends BaseRepository<RecipeModel> {
       include: [
         { model: UserModel, attributes: ['id', 'name', 'role'] },
         { model: CategoryModel, attributes: ['id', 'name', 'description'] },
-        { model: IngredientModel },
-        { model: RecipeStepModel },
+        { model: IngredientModel, separate: true },
+        {
+          model: RecipeStepModel,
+          separate: true,
+          order: [['stepNumber', 'ASC']],
+        },
         { model: TagModel, through: { attributes: [] } },
       ],
-      order: [[RecipeStepModel, 'stepNumber', 'ASC']],
     });
   }
 
@@ -246,11 +249,14 @@ export class RecipesRepository extends BaseRepository<RecipeModel> {
       include: [
         { model: UserModel, attributes: ['id', 'name', 'role'] },
         { model: CategoryModel, attributes: ['id', 'name', 'description'] },
-        { model: IngredientModel },
-        { model: RecipeStepModel },
+        { model: IngredientModel, separate: true },
+        {
+          model: RecipeStepModel,
+          separate: true,
+          order: [['stepNumber', 'ASC']],
+        },
         { model: TagModel, through: { attributes: [] } },
       ],
-      order: [[RecipeStepModel, 'stepNumber', 'ASC']],
     });
 
     const rowById = new Map(hydrated.map((row) => [row.id, row]));

@@ -9,7 +9,10 @@ import * as bcrypt from 'bcryptjs';
 import * as crypto from 'crypto';
 import type { LoginDto, RegisterDto } from '../common/dto/auth.dto';
 import { UserRole } from '../common/enums/domain.enums';
-import type { JwtUserPayload } from '../common/interfaces/auth-request.interface';
+import type {
+  AuthenticatedUser,
+  JwtUserPayload,
+} from '../common/interfaces/auth-request.interface';
 import jwtConfig, { type JwtConfig } from '../config/jwt.config';
 import { RefreshTokensRepository } from '../repositories/refresh-tokens.repository';
 import { UsersRepository } from '../repositories/users.repository';
@@ -174,12 +177,17 @@ export class AuthService {
     return { loggedOut: true };
   }
 
-  async getMe(userId: string): Promise<SanitizedUser> {
-    const user = await this.usersRepository.findById(userId);
-    if (!user) {
-      throw new UnauthorizedException('Authenticated user no longer exists');
+  getMe(user: AuthenticatedUser): AuthenticatedUser {
+    if (!user?.id) {
+      throw new UnauthorizedException('Invalid authentication token payload');
     }
-    return this.sharedDataService.sanitizeUser(user);
+
+    return {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+    };
   }
 
   private hashToken(rawToken: string): string {

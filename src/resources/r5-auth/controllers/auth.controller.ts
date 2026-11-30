@@ -94,8 +94,8 @@ export class AuthController {
 
   @Get('me')
   @Roles(UserRole.USER, UserRole.MEMBER, UserRole.ADMIN)
-  getMe(@CurrentUser() user: AuthenticatedUser) {
-    return this.authService.getMe(user.id);
+  getMe(@CurrentUser() user: AuthenticatedUser): AuthenticatedUser {
+    return this.authService.getMe(user);
   }
 
   private getRefreshCookieOptions(includeMaxAge: boolean): CookieOptions {

@@ -93,7 +93,13 @@ describe('AuthService Hybrid Token Rotation & Reuse Detection', () => {
       },
     );
 
-    return { service, tokens, revokeAllForUser, withTransaction };
+    return {
+      service,
+      tokens,
+      usersRepository,
+      revokeAllForUser,
+      withTransaction,
+    };
   }
 
   function sha256(raw: string): string {
@@ -184,5 +190,22 @@ describe('AuthService Hybrid Token Rotation & Reuse Detection', () => {
 
     await expect(service.logout(raw)).resolves.toEqual({ loggedOut: true });
     expect(tokens[0]?.revoked).toBe(true);
+  });
+
+  it('returns stateless session claims from getMe without querying PostgreSQL', () => {
+    const findById = jest.fn();
+    const { service, usersRepository } = createService();
+    (usersRepository as unknown as { findById: typeof findById }).findById =
+      findById;
+
+    const claims = {
+      id: baseUser.id,
+      email: baseUser.email,
+      name: baseUser.name,
+      role: baseUser.role,
+    };
+
+    expect(service.getMe(claims)).toEqual(claims);
+    expect(findById).not.toHaveBeenCalled();
   });
 });

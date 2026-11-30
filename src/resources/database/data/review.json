@@ -33,5 +33,1965 @@
     "comment": "Quick weeknight soup with great brightness.",
     "userId": "11111111-1111-4111-8111-111111111001",
     "recipeId": "44444444-4444-4444-8444-444444444004"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770006",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440008"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770007",
+    "rating": 4,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440009"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770008",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440010"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770009",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440010"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770010",
+    "rating": 4,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440011"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770011",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440012"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770012",
+    "rating": 4,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440013"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770013",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440013"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770014",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440014"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770015",
+    "rating": 4,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440015"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770016",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440016"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770017",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440016"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770018",
+    "rating": 4,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440017"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770019",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440018"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770020",
+    "rating": 4,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440019"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770021",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440019"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770022",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440020"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770023",
+    "rating": 4,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440021"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770024",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440022"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770025",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440022"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770026",
+    "rating": 4,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440023"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770027",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440024"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770028",
+    "rating": 4,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440025"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770029",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440025"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770030",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440026"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770031",
+    "rating": 4,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440027"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770032",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440028"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770033",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440028"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770034",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440030"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770035",
+    "rating": 4,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440031"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770036",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440031"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770037",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440032"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770038",
+    "rating": 4,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440033"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770039",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440034"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770040",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440034"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770041",
+    "rating": 4,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440035"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770042",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440036"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770043",
+    "rating": 4,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440037"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770044",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440037"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770045",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440038"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770046",
+    "rating": 4,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440039"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770047",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440040"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770048",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440040"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770049",
+    "rating": 4,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440041"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770050",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440042"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770051",
+    "rating": 4,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440043"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770052",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440043"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770053",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440044"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770054",
+    "rating": 4,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440045"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770055",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440046"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770056",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440046"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770057",
+    "rating": 4,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440047"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770058",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440048"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770059",
+    "rating": 4,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440049"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770060",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440049"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770061",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440050"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770062",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440052"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770063",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440052"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770064",
+    "rating": 4,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440053"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770065",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440054"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770066",
+    "rating": 4,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440055"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770067",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440055"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770068",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440056"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770069",
+    "rating": 4,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440057"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770070",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440058"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770071",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440058"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770072",
+    "rating": 4,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440059"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770073",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440060"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770074",
+    "rating": 4,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440061"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770075",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440061"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770076",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440062"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770077",
+    "rating": 4,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440063"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770078",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440064"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770079",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440064"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770080",
+    "rating": 4,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440065"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770081",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440066"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770082",
+    "rating": 4,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440067"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770083",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440067"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770084",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440068"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770085",
+    "rating": 4,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440069"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770086",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440070"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770087",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440070"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770088",
+    "rating": 4,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440071"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770089",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440072"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770090",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440074"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770091",
+    "rating": 4,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440075"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770092",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440076"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770093",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440076"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770094",
+    "rating": 4,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440077"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770095",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440078"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770096",
+    "rating": 4,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440079"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770097",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440079"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770098",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440080"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770099",
+    "rating": 4,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440081"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770100",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440082"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770101",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440082"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770102",
+    "rating": 4,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440083"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770103",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440084"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770104",
+    "rating": 4,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440085"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770105",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440085"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770106",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440086"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770107",
+    "rating": 4,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440087"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770108",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440088"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770109",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440088"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770110",
+    "rating": 4,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440089"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770111",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440090"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770112",
+    "rating": 4,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440091"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770113",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440091"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770114",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440092"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770115",
+    "rating": 4,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440093"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770116",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440094"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770117",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440094"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770118",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440096"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770119",
+    "rating": 4,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440097"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770120",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440097"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770121",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440098"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770122",
+    "rating": 4,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440099"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770123",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440100"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770124",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440100"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770125",
+    "rating": 4,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440101"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770126",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440102"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770127",
+    "rating": 4,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440103"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770128",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440103"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770129",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440104"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770130",
+    "rating": 4,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440105"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770131",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440106"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770132",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440106"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770133",
+    "rating": 4,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440107"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770134",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440108"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770135",
+    "rating": 4,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440109"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770136",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440109"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770137",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440110"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770138",
+    "rating": 4,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440111"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770139",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440112"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770140",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440112"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770141",
+    "rating": 4,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440113"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770142",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440114"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770143",
+    "rating": 4,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440115"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770144",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440115"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770145",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440116"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770146",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440118"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770147",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440118"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770148",
+    "rating": 4,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440119"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770149",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440120"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770150",
+    "rating": 4,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440121"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770151",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440121"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770152",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440122"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770153",
+    "rating": 4,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440123"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770154",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440124"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770155",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440124"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770156",
+    "rating": 4,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440125"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770157",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440126"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770158",
+    "rating": 4,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440127"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770159",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440127"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770160",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440128"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770161",
+    "rating": 4,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440129"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770162",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440130"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770163",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440130"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770164",
+    "rating": 4,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440131"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770165",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440132"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770166",
+    "rating": 4,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440133"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770167",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440133"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770168",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440134"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770169",
+    "rating": 4,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440135"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770170",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440136"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770171",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440136"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770172",
+    "rating": 4,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440137"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770173",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440138"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770174",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440140"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770175",
+    "rating": 4,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440141"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770176",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440142"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770177",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440142"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770178",
+    "rating": 4,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440143"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770179",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440144"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770180",
+    "rating": 4,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440145"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770181",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440145"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770182",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440146"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770183",
+    "rating": 4,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440147"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770184",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440148"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770185",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440148"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770186",
+    "rating": 4,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440149"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770187",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440150"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770188",
+    "rating": 4,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440151"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770189",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440151"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770190",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440152"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770191",
+    "rating": 4,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440153"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770192",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440154"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770193",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440154"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770194",
+    "rating": 4,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440155"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770195",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440156"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770196",
+    "rating": 4,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440157"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770197",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440157"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770198",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440158"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770199",
+    "rating": 4,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440159"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770200",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440160"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770201",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440160"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770202",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440162"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770203",
+    "rating": 4,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440163"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770204",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440163"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770205",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440164"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770206",
+    "rating": 4,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440165"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770207",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440166"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770208",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440166"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770209",
+    "rating": 4,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440167"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770210",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440168"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770211",
+    "rating": 4,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440169"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770212",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440169"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770213",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440170"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770214",
+    "rating": 4,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440171"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770215",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440172"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770216",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440172"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770217",
+    "rating": 4,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440173"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770218",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440174"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770219",
+    "rating": 4,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440175"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770220",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440175"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770221",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440176"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770222",
+    "rating": 4,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440177"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770223",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440178"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770224",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440178"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770225",
+    "rating": 4,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440179"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770226",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440180"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770227",
+    "rating": 4,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440181"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770228",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440181"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770229",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440182"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770230",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440184"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770231",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440184"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770232",
+    "rating": 4,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440185"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770233",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440186"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770234",
+    "rating": 4,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440187"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770235",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440187"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770236",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440188"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770237",
+    "rating": 4,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440189"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770238",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440190"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770239",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440190"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770240",
+    "rating": 4,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440191"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770241",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440192"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770242",
+    "rating": 4,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440193"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770243",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440193"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770244",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440194"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770245",
+    "rating": 4,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440195"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770246",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440196"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770247",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440196"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770248",
+    "rating": 4,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440197"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770249",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440198"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770250",
+    "rating": 4,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440199"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770251",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440199"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770252",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440200"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770253",
+    "rating": 4,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440201"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770254",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440202"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770255",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440202"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770256",
+    "rating": 4,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440203"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770257",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440204"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770258",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440206"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770259",
+    "rating": 4,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440207"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770260",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440208"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770261",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440208"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770262",
+    "rating": 4,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440209"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770263",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440210"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770264",
+    "rating": 4,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440211"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770265",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440211"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770266",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440212"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770267",
+    "rating": 4,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440213"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770268",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440214"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770269",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440214"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770270",
+    "rating": 4,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440215"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770271",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440216"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770272",
+    "rating": 4,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440217"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770273",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440217"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770274",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440218"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770275",
+    "rating": 4,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440219"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770276",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440220"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770277",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440220"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770278",
+    "rating": 4,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440221"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770279",
+    "rating": 5,
+    "comment": "Balanced aromatics and super clear step timing!",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440222"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770280",
+    "rating": 4,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440223"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770281",
+    "rating": 5,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440223"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770282",
+    "rating": 5,
+    "comment": "Great proportions; easy to follow even on a busy weeknight.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440224"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770283",
+    "rating": 4,
+    "comment": "Rich texture and authentic seasoning without overpowering spice.",
+    "userId": "11111111-1111-4111-8111-111111111002",
+    "recipeId": "44444444-4444-4444-8444-444444440225"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770284",
+    "rating": 5,
+    "comment": "Followed every step as written and the family loved it.",
+    "userId": "11111111-1111-4111-8111-111111111001",
+    "recipeId": "44444444-4444-4444-8444-444444440226"
+  },
+  {
+    "id": "77777777-7777-4777-8777-777777770285",
+    "rating": 5,
+    "comment": "Tried this for dinner tonight — the herb finish really elevates it.",
+    "userId": "11111111-1111-4111-8111-111111111004",
+    "recipeId": "44444444-4444-4444-8444-444444440226"
   }
 ]
