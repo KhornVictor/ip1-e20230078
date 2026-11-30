@@ -1,0 +1,169 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import AdminSidebar from '@/components/ui/navigation/AdminSidebar.vue'
+import AppNavbar from '@/components/ui/navigation/AppNavbar.vue'
+import BreadCrumbs, { type CrumbItem } from '@/components/ui/navigation/BreadCrumbs.vue'
+import NotificationCard from '@/components/ui/card/NotificationCard.vue'
+import { useNotification } from '@/composables/useNotification'
+import { useAuthSession } from '@/hooks/useAuthSession'
+import { accountRequests } from '@/requests/account.requests'
+
+const route = useRoute()
+const router = useRouter()
+const { role, user, logoutSession } = useAuthSession()
+const { notification, notifyInfo, dismiss } = useNotification()
+
+const searchQuery = ref(typeof route.query.q === 'string' ? route.query.q : '')
+
+watch(
+  () => route.query.q,
+  (q) => {
+    searchQuery.value = typeof q === 'string' ? q : ''
+  },
+)
+
+const unreadCount = computed(
+  () => accountRequests.notifications.value.filter((n) => !n.read).length,
+)
+
+const breadcrumbs = computed<CrumbItem[]>(() => {
+  const title = typeof route.meta.breadcrumb === 'string' ? route.meta.breadcrumb : 'Explore'
+  const crumbs: CrumbItem[] = [{ label: 'Home', value: '/explore' }]
+  if (route.path.startsWith('/admin')) {
+    crumbs.push({ label: 'Admin', value: '/admin/recipes' })
+  } else if (route.path.startsWith('/member')) {
+    crumbs.push({ label: 'Member', value: '/member/recipes' })
+  } else if (route.path.startsWith('/profile')) {
+    crumbs.push({ label: 'Profile', value: '/profile/info' })
+  }
+  if (title !== 'Explore') {
+    crumbs.push({ label: title })
+  }
+  return crumbs
+})
+
+function navigateTo(path: string) {
+  void router.push(path)
+}
+
+function handleSearchUpdate(val: string) {
+  searchQuery.value = val
+  if (route.path === '/explore') {
+    void router.replace({
+      path: '/explore',
+      query: { ...route.query, q: val.trim() || undefined },
+    })
+  }
+}
+
+function handleSearchSubmit() {
+  void router.push({
+    path: '/explore',
+    query: searchQuery.value.trim() ? { q: searchQuery.value.trim() } : {},
+  })
+}
+
+const navContainerRef = ref<HTMLElement | null>(null)
+const scrollContainerRef = ref<HTMLElement | null>(null)
+const navHeightPx = ref(58)
+const isNavbarHidden = ref(false)
+let navObserver: ResizeObserver | null = null
+
+
+function updateNavHeight() {
+  const headerEl = navContainerRef.value?.querySelector('header')
+  if (headerEl) {
+    const measured = Math.ceil(headerEl.getBoundingClientRect().height)
+    if (measured > 0) navHeightPx.value = measured
+  }
+}
+
+
+watch(
+  () => route.fullPath,
+  () => {
+    isNavbarHidden.value = false
+    if (scrollContainerRef.value) {
+      scrollContainerRef.value.scrollTop = 0
+    }
+  },
+)
+
+onMounted(() => {
+  updateNavHeight()
+  const headerEl = navContainerRef.value?.querySelector('header')
+  if (headerEl && typeof ResizeObserver !== 'undefined') {
+    navObserver = new ResizeObserver(() => updateNavHeight())
+    navObserver.observe(headerEl)
+  }
+})
+
+onBeforeUnmount(() => {
+  navObserver?.disconnect()
+  navObserver = null
+})
+
+async function handleLogout() {
+  await logoutSession()
+  notifyInfo('Signed out safely and cleared refresh cookie.', 'Signed Out')
+  void router.push('/explore')
+}
+</script>
+
+<template>
+  <div class="h-screen w-full overflow-hidden bg-background text-foreground flex">
+    <div ref="navContainerRef" class="flex-1 min-w-0 flex flex-col overflow-hidden">
+      <AppNavbar
+        :search-query="searchQuery"
+        :active-path="route.path"
+        :role="role"
+        :user-name="user?.name"
+        :unread-count="unreadCount"
+        :hidden="isNavbarHidden"
+        @update:search-query="handleSearchUpdate"
+        @search-submit="handleSearchSubmit"
+        @navigate="navigateTo"
+        @logout="handleLogout"
+      />
+
+      <!-- Global Notification Toast -->
+      <div
+        class="fixed left-1/2 -translate-x-1/2 z-10000 px-4 w-full max-w-md pointer-events-none flex justify-center transition-[top] duration-300 ease-out"
+        :class="isNavbarHidden ? 'top-4' : 'top-18'"
+      >
+        <div class="pointer-events-auto w-full">
+          <NotificationCard
+            :visible="notification.visible"
+            :type="notification.type"
+            :title="notification.title"
+            :message="notification.message"
+            @close="dismiss"
+          />
+        </div>
+      </div>
+
+      <div class="flex-1 flex overflow-hidden pt-8 w-full" :style="{ paddingTop: `${navHeightPx}px` }">
+        <div class="shrink-0 h-[calc(100svh-6.5rem)] sm:h-[calc(100svh-3.625rem)] min-h-120">
+          <AdminSidebar
+            v-if="role === 'ADMIN' || role === 'MEMBER' || role === 'USER'"
+            :active-path="route.path"
+            @navigate="navigateTo"
+          />
+        </div>
+        <div
+          ref="scrollContainerRef"
+          class=" h-[calc(100svh-6.5rem)] sm:h-[calc(100svh-3.625rem)] flex flex-col"
+        >
+          <div v-if="route.path !== '/explore'" class="px-4 sm:px-6 pt-4">
+            <BreadCrumbs :items="breadcrumbs" @navigate="navigateTo('/explore')" />
+          </div>
+
+          <main class="flex-1">
+            <router-view />
+          </main>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

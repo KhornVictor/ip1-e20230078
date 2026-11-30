@@ -1,1 +1,169 @@
+@import url("https://fonts.googleapis.com/css2?family=Caveat+Brush&family=IBM+Plex+Serif:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap");
+@import url('https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@100..800&display=swap');
 @import "tailwindcss";
+
+@layer base {
+  :root {
+    /* Fonts: Primary (Playpen Sans) & Secondary (Caveat Brush) */
+    --font-primary: "Playpen Sans", cursive;
+    --font-secondary: "Caveat Brush", cursive;
+
+    /* Light Theme Semantic Tokens */
+    --background: #f8faf5;
+    --foreground: #1c2415;
+
+    --card: #ffffff;
+    --card-foreground: #1c2415;
+
+    --popover: #ffffff;
+    --popover-foreground: #1c2415;
+
+    --primary: #728156;
+    --primary-foreground: #ffffff;
+    --primary-hover: #5c6943;
+
+    --secondary: #e7f5dc;
+    --secondary-foreground: #3f4a2d;
+
+    --muted: #f1f6ec;
+    --muted-foreground: #707f59;
+
+    --accent: #e7f5dc;
+    --accent-foreground: #3f4a2d;
+
+    --destructive: #ef4444;
+    --destructive-foreground: #ffffff;
+
+    --border: #d8e5cb;
+    --input: #d8e5cb;
+    --ring: #728156;
+
+    --radius: 1rem;
+  }
+
+  .dark {
+    /* Dark Theme Semantic Tokens */
+    --background: #13190e;
+    --foreground: #e7f5dc;
+
+    --card: #1c2516;
+    --card-foreground: #e7f5dc;
+
+    --popover: #1c2516;
+    --popover-foreground: #e7f5dc;
+
+    --primary: #98a77c;
+    --primary-foreground: #13190e;
+    --primary-hover: #cfe1b9;
+
+    --secondary: #27341e;
+    --secondary-foreground: #e7f5dc;
+
+    --muted: #212c1a;
+    --muted-foreground: #b6c99b;
+
+    --accent: #27341e;
+    --accent-foreground: #e7f5dc;
+
+    --destructive: #7f1d1d;
+    --destructive-foreground: #e7f5dc;
+
+    --border: #2d3b23;
+    --input: #2d3b23;
+    --ring: #b6c99b;
+  }
+
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    font-family: var(--font-primary);
+    background-color: var(--background);
+    color: var(--foreground);
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@theme {
+  /* Font Family Tokens */
+  --font-primary: var(--font-primary);
+  --font-secondary: var(--font-secondary);
+  --font-serif: var(--font-primary);
+  --font-cursive: var(--font-secondary);
+  
+  /* Semantic Theme Tokens */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+/* Typography Utility Classes */
+.font-primary {
+  font-family: var(--font-primary);
+}
+
+.font-secondary {
+  font-family: var(--font-secondary);
+}
+
+.playpen-sans-regular {
+  font-family: "Playpen Sans", cursive;
+}
+
+
+/* Secondary Font (Caveat Brush) */
+.caveat-brush-regular {
+  font-family: "Caveat Brush", cursive;
+  font-weight: 400;
+  font-style: normal;
+}
+
+/* Thin Sage-Themed Scrollbars */
+@supports not selector(::-webkit-scrollbar) {
+  .thin-scrollbar,
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--primary) 45%, transparent) transparent;
+  }
+}
+
+.thin-scrollbar::-webkit-scrollbar,
+html::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.thin-scrollbar::-webkit-scrollbar-track,
+html::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.thin-scrollbar::-webkit-scrollbar-thumb,
+html::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--primary) 35%, transparent);
+  border-radius: 9999px;
+}
+
+.thin-scrollbar::-webkit-scrollbar-thumb:hover,
+html::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--primary) 65%, transparent);
+}
+
