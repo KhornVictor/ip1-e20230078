@@ -23,7 +23,7 @@ withDefaults(defineProps<Props>(), {
         ? 'bg-primary text-primary-foreground border-primary'
         : 'bg-card text-foreground border-border hover:bg-accent',
     ]"
-    class="inline-flex items-center justify-center rounded-lg border transition-colors cursor-pointer shrink-0"
+    class="inline-flex items-center justify-center rounded-lg transition-colors cursor-pointer shrink-0"
   >
     <slot />
   </button>

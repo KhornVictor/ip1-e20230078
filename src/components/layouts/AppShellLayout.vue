@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import AdminSidebar from '@/components/ui/navigation/AdminSidebar.vue'
+import Sidebar from '@/components/ui/navigation/Sidebar.vue'
 import AppNavbar from '@/components/ui/navigation/AppNavbar.vue'
 import BreadCrumbs, { type CrumbItem } from '@/components/ui/navigation/BreadCrumbs.vue'
 import NotificationCard from '@/components/ui/card/NotificationCard.vue'
@@ -34,8 +34,8 @@ const breadcrumbs = computed<CrumbItem[]>(() => {
     crumbs.push({ label: 'Admin', value: '/admin/recipes' })
   } else if (route.path.startsWith('/member')) {
     crumbs.push({ label: 'Member', value: '/member/recipes' })
-  } else if (route.path.startsWith('/profile')) {
-    crumbs.push({ label: 'Profile', value: '/profile/info' })
+  } else if (route.path.startsWith('/settings')) {
+    crumbs.push({ label: 'Settings', value: '/settings/info' })
   }
   if (title !== 'Explore') {
     crumbs.push({ label: title })
@@ -68,7 +68,12 @@ const navContainerRef = ref<HTMLElement | null>(null)
 const scrollContainerRef = ref<HTMLElement | null>(null)
 const navHeightPx = ref(58)
 const isNavbarHidden = ref(false)
+const isSidebarExpanded = ref(false)
 let navObserver: ResizeObserver | null = null
+
+function toggleSidebar() {
+  isSidebarExpanded.value = !isSidebarExpanded.value
+}
 
 
 function updateNavHeight() {
@@ -121,15 +126,17 @@ async function handleLogout() {
         :user-name="user?.name"
         :unread-count="unreadCount"
         :hidden="isNavbarHidden"
+        :sidebar-expanded="isSidebarExpanded"
         @update:search-query="handleSearchUpdate"
         @search-submit="handleSearchSubmit"
         @navigate="navigateTo"
         @logout="handleLogout"
+        @toggle-sidebar="toggleSidebar"
       />
 
       <!-- Global Notification Toast -->
       <div
-        class="fixed left-1/2 -translate-x-1/2 z-10000 px-4 w-full max-w-md pointer-events-none flex justify-center transition-[top] duration-300 ease-out"
+        class="fixed right-1 bottom-1 z-10000 px-4 w-full max-w-md pointer-events-none flex justify-center duration-300 ease-out"
         :class="isNavbarHidden ? 'top-4' : 'top-18'"
       >
         <div class="pointer-events-auto w-full">
@@ -145,15 +152,17 @@ async function handleLogout() {
 
       <div class="flex-1 flex overflow-hidden pt-8 w-full" :style="{ paddingTop: `${navHeightPx}px` }">
         <div class="shrink-0 h-[calc(100svh-6.5rem)] sm:h-[calc(100svh-3.625rem)] min-h-120">
-          <AdminSidebar
-            v-if="role === 'ADMIN' || role === 'MEMBER' || role === 'USER'"
+          <Sidebar
+            v-if="role !== 'PUBLIC'"
             :active-path="route.path"
+            :role="role"
+            :expanded="isSidebarExpanded"
             @navigate="navigateTo"
           />
         </div>
         <div
           ref="scrollContainerRef"
-          class=" h-[calc(100svh-6.5rem)] sm:h-[calc(100svh-3.625rem)] flex flex-col"
+          class="flex-1 min-w-0 h-[calc(100svh-6.5rem)] sm:h-[calc(100svh-3.625rem)] flex flex-col"
         >
           <div v-if="route.path !== '/explore'" class="px-4 sm:px-6 pt-4">
             <BreadCrumbs :items="breadcrumbs" @navigate="navigateTo('/explore')" />

@@ -374,7 +374,7 @@ function changePage(nextPage: number) {
       </div>
 
       <!-- Recipe Grid -->
-      <section ref="gridSectionRef" class="px-4 sm:px-6 pt-6 pb-8 space-y-6">
+      <section ref="gridSectionRef" class="px-4 sm:px-6 py-8 space-y-6">
         <Transition name="explore-stage" mode="out-in">
           <div
             v-if="loading && recipes.length === 0"
@@ -425,7 +425,7 @@ function changePage(nextPage: number) {
 
         <div
           v-if="!isPublicLimited && meta.totalPages > 1"
-          class="flex items-center justify-center gap-2 pt-2"
+          class="flex items-center justify-center gap-2"
         >
           <AppButton
             size="sm"
@@ -448,7 +448,7 @@ function changePage(nextPage: number) {
           </AppButton>
         </div>
       </section>
-      <div v-if="role === 'PUBLIC'" class="mt-10">
+      <div v-if="role === 'PUBLIC'">
         <AppFooter
           :role="role"
           :show-guest-limit="isPublicLimited && meta.totalItems > effectiveLimit"

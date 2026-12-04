@@ -236,4 +236,137 @@ describe('App Router & 4-Role Flow', () => {
     expect(menuBtn.attributes('aria-expanded')).toBe('false')
     expect(wrapper.text()).not.toContain('Difficulty')
   })
+
+  it('expands and shrinks the sidebar when clicking the navbar menu toggle button', async () => {
+    const authStore = useAuthStore()
+    authStore.setSession('valid-token', {
+      id: 'u-2',
+      name: 'Admin',
+      email: 'admin@cookshare.itc.kh',
+      role: 'ADMIN',
+      createdAt: '2026-11-28T00:00:00Z',
+      updatedAt: '2026-11-28T00:00:00Z',
+    })
+
+    const testRouter = createRouter({
+      history: createMemoryHistory(),
+      routes,
+    })
+    await testRouter.push('/explore')
+    await testRouter.isReady()
+
+    const wrapper = mount(App, {
+      global: { plugins: [testRouter] },
+    })
+    await flushPromises()
+
+    const sidebar = wrapper.get('aside[aria-label="Sidebar navigation"]')
+    const toggleBtn = wrapper.get('button[aria-label="Expand sidebar"]')
+
+    expect(toggleBtn.attributes('aria-expanded')).toBe('false')
+    expect(sidebar.classes()).toContain('w-14')
+    expect(sidebar.text()).not.toContain('Explore View')
+
+    await toggleBtn.trigger('click')
+    expect(toggleBtn.attributes('aria-expanded')).toBe('true')
+    expect(toggleBtn.attributes('aria-label')).toBe('Collapse sidebar')
+    expect(sidebar.classes()).toContain('w-56')
+    expect(sidebar.text()).toContain('Explore View')
+    expect(sidebar.text()).toContain('Saved Recipes')
+    expect(sidebar.text()).toContain('My Recipes')
+    expect(sidebar.text()).toContain('User Table')
+    expect(sidebar.text()).toContain('Profile & Settings')
+
+    await toggleBtn.trigger('click')
+    expect(toggleBtn.attributes('aria-expanded')).toBe('false')
+    expect(toggleBtn.attributes('aria-label')).toBe('Expand sidebar')
+    expect(sidebar.classes()).toContain('w-14')
+    expect(sidebar.text()).not.toContain('Explore View')
+  })
+
+  it('filters Sidebar items based on USER and MEMBER roles', async () => {
+    const authStore = useAuthStore()
+    authStore.setSession('valid-token', {
+      id: 'u-1',
+      name: 'Sokha',
+      email: 'user@cookshare.itc.kh',
+      role: 'USER',
+      createdAt: '2026-11-28T00:00:00Z',
+      updatedAt: '2026-11-28T00:00:00Z',
+    })
+
+    const testRouter = createRouter({
+      history: createMemoryHistory(),
+      routes,
+    })
+    await testRouter.push('/explore')
+    await testRouter.isReady()
+
+    const wrapper = mount(App, {
+      global: { plugins: [testRouter] },
+    })
+    await flushPromises()
+
+    await wrapper.get('button[aria-label="Expand sidebar"]').trigger('click')
+    const sidebar = wrapper.get('aside[aria-label="Sidebar navigation"]')
+    expect(sidebar.text()).toContain('Explore View')
+    expect(sidebar.text()).toContain('Saved Recipes')
+    expect(sidebar.text()).toContain('Profile & Settings')
+    expect(sidebar.text()).not.toContain('My Recipes')
+    expect(sidebar.text()).not.toContain('User Table')
+
+    authStore.setSession('valid-token', {
+      id: 'u-3',
+      name: 'Chef Dara',
+      email: 'member@cookshare.itc.kh',
+      role: 'MEMBER',
+      createdAt: '2026-11-28T00:00:00Z',
+      updatedAt: '2026-11-28T00:00:00Z',
+    })
+    await flushPromises()
+
+    expect(sidebar.text()).toContain('Saved Recipes')
+    expect(sidebar.text()).toContain('My Recipes')
+    expect(sidebar.text()).toContain('Notifications')
+    expect(sidebar.text()).not.toContain('User Table')
+  })
+
+  it('resolves modular public, user, member, and admin child routes with tiered access', () => {
+    const testRouter = createRouter({
+      history: createMemoryHistory(),
+      routes,
+    })
+
+    const explore = testRouter.resolve('/explore')
+    const recipeDetail = testRouter.resolve('/recipes/r-1')
+    const chefProfile = testRouter.resolve('/chefs/u-1')
+    expect(explore.name).toBe('explore')
+    expect(explore.meta.requiresAuth).toBeUndefined()
+    expect(recipeDetail.name).toBe('recipe-detail')
+    expect(chefProfile.name).toBe('chef-profile')
+
+    const saved = testRouter.resolve('/saved')
+    const settingsInfo = testRouter.resolve('/settings/info')
+    expect(saved.name).toBe('saved-recipes')
+    expect(saved.meta.roles).toEqual(['USER', 'MEMBER', 'ADMIN'])
+    expect(settingsInfo.name).toBe('settings-info')
+    expect(settingsInfo.meta.requiresAuth).toBe(true)
+    expect(settingsInfo.meta.roles).toEqual(['USER', 'MEMBER', 'ADMIN'])
+    expect(testRouter.resolve('/settings/security').name).toBe('settings-security')
+    expect(testRouter.resolve('/settings/settings').name).toBe('settings-account')
+
+    const memberRecipes = testRouter.resolve('/member/recipes')
+    const memberNotifications = testRouter.resolve('/member/notifications')
+    expect(memberRecipes.name).toBe('member-recipes')
+    expect(memberRecipes.meta.roles).toEqual(['MEMBER', 'ADMIN'])
+    expect(memberNotifications.name).toBe('member-notifications')
+    expect(memberNotifications.meta.roles).toEqual(['MEMBER', 'ADMIN'])
+
+    const adminUsers = testRouter.resolve('/admin/users')
+    expect(adminUsers.name).toBe('admin-users')
+    expect(adminUsers.meta.roles).toEqual(['ADMIN'])
+    expect(testRouter.resolve('/admin/recipes').meta.roles).toEqual(['ADMIN'])
+    expect(testRouter.resolve('/admin/reports').meta.roles).toEqual(['ADMIN'])
+    expect(testRouter.resolve('/admin/terminal').meta.roles).toEqual(['ADMIN'])
+  })
 })
