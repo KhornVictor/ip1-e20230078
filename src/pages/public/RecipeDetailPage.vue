@@ -282,6 +282,10 @@ async function handleDeleteRecipe() {
     actionPending.value = false
   }
 }
+
+function sidebarDelayStyle(index: number): Record<string, string> {
+  return { '--card-delay': `${140 + Math.min(index, 8) * 55}ms` }
+}
 </script>
 
 <template>
@@ -291,9 +295,9 @@ async function handleDeleteRecipe() {
       role="status"
       aria-busy="true"
       aria-label="Loading recipe details"
-      class="mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6 items-start"
+      class="mx-auto grid grid-cols-1 lg:grid-cols-4 gap-6 items-start"
     >
-      <div class="lg:col-span-2 space-y-6 animate-pulse">
+      <div class="lg:col-span-3 space-y-6 animate-pulse">
         <div class="space-y-3">
           <div class="h-8 w-2/3 rounded-lg bg-primary/15 dark:bg-muted" />
           <div class="h-4 w-1/3 rounded bg-primary/10 dark:bg-muted" />
@@ -303,7 +307,7 @@ async function handleDeleteRecipe() {
           <div
             v-for="n in 4"
             :key="n"
-            class="h-16 rounded-xl border border-border bg-card"
+            class="h-14 rounded-full border border-border bg-card"
           />
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -322,13 +326,13 @@ async function handleDeleteRecipe() {
 
     <div
       v-else-if="!recipe"
-      class=" mx-auto rounded-xl border border-border bg-card p-8 text-center space-y-3"
+      class="page-reveal mx-auto rounded-xl border border-border bg-card p-8 text-center space-y-3"
     >
       <p class="text-sm font-semibold text-foreground">Recipe unavailable or hidden.</p>
       <button
         type="button"
         @click="router.push('/explore')"
-        class="text-xs font-semibold text-primary hover:underline cursor-pointer"
+        class="text-xs font-semibold text-primary hover:underline cursor-pointer transition-transform duration-150 hover:-translate-y-0.5 active:scale-95"
       >
         Back to Explore
       </button>
@@ -336,9 +340,10 @@ async function handleDeleteRecipe() {
 
     <div
       v-else
-      class="mx-auto grid grid-cols-1 lg:grid-cols-4 gap-6 items-start"
+      class="mx-auto grid grid-cols-1 lg:grid-cols-4 gap-6 pb-6 items-start"
     >
       <RecipeDetail
+        :key="recipe.id"
         class="lg:col-span-3 min-w-0"
         :recipe="recipe"
         :author-name="recipe.author?.name ?? 'Chef'"
@@ -371,7 +376,7 @@ async function handleDeleteRecipe() {
         <!-- Quick Overview Card -->
 
         <!-- More Recipes Sidebar -->
-        <div class="rounded-2xl space-y-3">
+        <div class="sidebar-reveal rounded-2xl space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-sm font-bold text-foreground flex items-center gap-1.5">
               <Layers class="w-4 h-4 text-primary" />
@@ -380,7 +385,7 @@ async function handleDeleteRecipe() {
             <button
               type="button"
               @click="router.push('/explore')"
-              class="text-xs font-medium text-primary hover:underline cursor-pointer"
+              class="text-xs font-medium text-primary hover:underline cursor-pointer transition-transform duration-150 hover:-translate-y-0.5 active:scale-95"
             >
               View all
             </button>
@@ -392,11 +397,12 @@ async function handleDeleteRecipe() {
 
           <div v-else class="space-y-2.5">
             <button
-              v-for="item in relatedRecipes"
+              v-for="(item, idx) in relatedRecipes"
               :key="item.id"
+              :style="sidebarDelayStyle(idx)"
               type="button"
               @click="router.push(`/recipes/${item.id}`)"
-              class="w-full flex items-center gap-3 p-2 rounded-xl bg-background/60 hover:bg-muted/60 hover:border-primary/50 text-left transition-colors group cursor-pointer"
+              class="sidebar-card-reveal w-full flex items-center gap-3 p-2 rounded-xl border border-transparent bg-background/60 hover:bg-muted/60 hover:border-primary/45 hover:-translate-y-0.5 hover:shadow-xs active:scale-[0.99] text-left transition-all duration-250 ease-out group cursor-pointer"
             >
               <div class="w-20 aspect-16/10 rounded-lg bg-muted overflow-hidden shrink-0 flex items-center justify-center">
                 <img
@@ -440,3 +446,38 @@ async function handleDeleteRecipe() {
     />
   </section>
 </template>
+
+<style scoped>
+.page-reveal {
+  animation: pageRiseIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sidebar-reveal {
+  animation: pageRiseIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
+}
+
+.sidebar-card-reveal {
+  animation: pageRiseIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) var(--card-delay, 140ms) both;
+}
+
+@keyframes pageRiseIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-reveal,
+  .sidebar-reveal,
+  .sidebar-card-reveal {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+</style>
