@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import {
   BarChart3,
   Bookmark,
@@ -58,11 +58,15 @@ interface Props {
   role: ViewerRole
   showComments?: boolean
   canEditOrDelete?: boolean
+  canFollow?: boolean
+  actionBusy?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   showComments: true,
   canEditOrDelete: false,
+  canFollow: true,
+  actionBusy: false,
 })
 
 const emit = defineEmits<{
@@ -88,13 +92,31 @@ const reportReason = ref('')
 const reportError = ref('')
 
 const avgRating = computed(() => {
-  if (props.averageRating && props.averageRating > 0) {
-    return props.averageRating.toFixed(1)
+  const numeric = Number(props.averageRating)
+  if (Number.isFinite(numeric) && numeric > 0) {
+    return numeric.toFixed(1)
   }
   if (!props.reviews.length) return 'New'
   const total = props.reviews.reduce((sum, r) => sum + r.rating, 0)
   return (total / props.reviews.length).toFixed(1)
 })
+
+watch(
+  () => props.recipe.id,
+  () => {
+    checkedIds.value = new Set()
+    showReportForm.value = false
+    reviewError.value = ''
+    reportError.value = ''
+  },
+)
+
+watch(
+  () => props.recipe.imageUrl,
+  () => {
+    imgFailed.value = false
+  },
+)
 
 const stats = computed(() => [
   { icon: Clock, label: 'Cook Time', value: `${props.recipe.cookingTimeMinutes} mins` },
@@ -133,7 +155,7 @@ function handleReport() {
 </script>
 
 <template>
-  <div class="max-w-5xl mx-auto space-y-6">
+  <div class="w-full space-y-6">
     <!-- Title & Author Row -->
     <div class="space-y-4">
       <div class="flex flex-wrap items-center gap-2">
@@ -165,12 +187,13 @@ function handleReport() {
             </div>
             <div>
               <p class="text-sm font-bold text-foreground group-hover:text-primary transition-colors">{{ authorName }}</p>
-              <p class="text-xs text-muted-foreground">{{ categoryName }} · {{ recipe.createdAt.slice(0, 10) }}</p>
+              <p class="text-xs text-muted-foreground">{{ categoryName }} · {{ String(recipe.createdAt ?? '').slice(0, 10) }}</p>
             </div>
           </button>
           <AppButton
-            v-if="role !== 'PUBLIC'"
+            v-if="role !== 'PUBLIC' && canFollow"
             size="sm"
+            :disabled="actionBusy"
             :variant="isFollowing ? 'primary' : 'outline'"
             @click="emit('toggleFollow')"
           >
@@ -181,6 +204,7 @@ function handleReport() {
         <div class="flex items-center gap-2 flex-wrap">
           <AppButton
             size="sm"
+            :disabled="actionBusy"
             :variant="isSaved ? 'primary' : 'outline'"
             @click="emit('toggleSave')"
           >
@@ -190,6 +214,7 @@ function handleReport() {
           <AppButton
             v-if="role !== 'PUBLIC'"
             size="sm"
+            :disabled="actionBusy"
             variant="outline"
             @click="showReportForm = !showReportForm"
           >
@@ -199,6 +224,7 @@ function handleReport() {
           <AppButton
             v-if="canEditOrDelete"
             size="sm"
+            :disabled="actionBusy"
             variant="outline"
             @click="emit('editRecipe')"
           >
@@ -208,6 +234,7 @@ function handleReport() {
           <AppButton
             v-if="canEditOrDelete"
             size="sm"
+            :disabled="actionBusy"
             variant="danger"
             @click="emit('deleteRecipe')"
           >
@@ -217,6 +244,7 @@ function handleReport() {
           <AppButton
             v-if="role === 'ADMIN'"
             size="sm"
+            :disabled="actionBusy"
             variant="secondary"
             @click="emit('toggleHide')"
           >
@@ -249,8 +277,8 @@ function handleReport() {
     <!-- Hero Image -->
     <div class="aspect-21/9 w-full rounded-2xl border border-border bg-muted overflow-hidden flex items-center justify-center">
       <img
-        v-if="recipe.imageUrl && !imgFailed"
-        :src="recipe.imageUrl"
+        v-if="recipe.imageUrl?.trim() && !imgFailed"
+        :src="recipe.imageUrl.trim()"
         :alt="recipe.title"
         @error="imgFailed = true"
         class="w-full h-full object-cover"
@@ -266,7 +294,7 @@ function handleReport() {
       <div
         v-for="stat in stats"
         :key="stat.label"
-        class="flex items-center gap-3 p-3 rounded-xl border border-border bg-card"
+        class="flex items-center gap-3 p-3 rounded-full border border-border bg-card"
       >
         <div class="w-9 h-9 rounded-full bg-secondary flex items-center justify-center shrink-0">
           <component :is="stat.icon" class="w-4 h-4 text-primary" />
@@ -302,7 +330,7 @@ function handleReport() {
         </ul>
       </section>
 
-      <section class="md:col-span-2 rounded-xl border border-border bg-card p-5 space-y-3">
+      <section class="md:col-span-2 rounded-xl p-5 space-y-3">
         <h2 class="text-base font-bold text-foreground">Instruction</h2>
         <p v-if="recipe.description" class="text-xs text-muted-foreground">{{ recipe.description }}</p>
         <ol class="space-y-3">
@@ -385,7 +413,7 @@ function handleReport() {
             <div class="flex items-center gap-2 text-xs">
               <span class="font-bold text-foreground">{{ rev.reviewerName }}</span>
               <span class="text-amber-500 font-semibold">{{ '★'.repeat(rev.rating) }}</span>
-              <span class="text-muted-foreground">{{ rev.createdAt.slice(0, 10) }}</span>
+              <span class="text-muted-foreground">{{ String(rev.createdAt ?? '').slice(0, 10) }}</span>
             </div>
             <p class="text-xs text-foreground">{{ rev.comment }}</p>
           </div>

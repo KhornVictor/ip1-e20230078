@@ -140,7 +140,10 @@ function handleSubmit() {
 </script>
 
 <template>
-  <div v-if="visible" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+  <div
+    v-if="visible"
+    class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+  >
     <div class="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-6 space-y-4 shadow-xl">
       <div class="flex items-center justify-between border-b border-border pb-3">
         <h2 class="text-lg font-bold text-foreground">

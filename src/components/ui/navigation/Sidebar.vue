@@ -69,7 +69,7 @@ const visibleItems = computed(() =>
   <aside
     aria-label="Sidebar navigation"
     :class="expanded ? 'w-56 sm:w-60 px-2 sm:px-3' : 'w-14 sm:w-16 items-center'"
-    class="h-full shrink-0 border-r border-border bg-card flex flex-col justify-between py-3 transition-[width] duration-200 ease-out overflow-x-hidden overflow-y-auto"
+    class="h-full shrink-0 bg-card flex flex-col justify-between py-3 border-r border-border transition-[width] duration-200 ease-out overflow-x-hidden overflow-y-auto"
   >
     <div class="flex flex-col gap-2" :class="expanded ? 'w-full items-stretch' : 'items-center'">
       <ButtonIcon

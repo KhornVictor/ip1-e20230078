@@ -5,19 +5,49 @@ import type {
   CreateRecipePayload,
   FollowEntry,
   PaginatedData,
+  PaginationMeta,
   RecipeQueryParams,
   RecipeReviewsPayload,
   Tag,
   UpdateRecipePayload,
   ViewerRole,
 } from '@/api/types'
-import { fetchWithCache, invalidateCache } from '@/hooks/useQueryCache'
+import {
+  fetchWithCache,
+  getCachedValue,
+  invalidateCache,
+  setCachedValue,
+} from '@/hooks/useQueryCache'
 import { adminApiService } from '@/services/admin.service'
 import { memberApiService } from '@/services/member.service'
 import { publicApiService } from '@/services/public.service'
 import { userApiService } from '@/services/user.service'
 
+const EXPLORE_CACHE_TTL_MS = 5 * 60_000
+
+export interface ExploreFeedSnapshot {
+  items: CleanRecipeView[]
+  meta: PaginationMeta
+  lastLoadedPage: number
+  scrollTop: number
+}
+
+export function buildExploreFeedCacheKey(
+  role: ViewerRole,
+  params: Omit<RecipeQueryParams, 'page' | 'limit'>,
+): string {
+  return `recipes:explore-feed:${role}:${JSON.stringify(params)}`
+}
+
 export const recipeRequests = {
+  getExploreFeedSnapshot(key: string): ExploreFeedSnapshot | undefined {
+    return getCachedValue<ExploreFeedSnapshot>(key, true)
+  },
+
+  saveExploreFeedSnapshot(key: string, snapshot: ExploreFeedSnapshot): ExploreFeedSnapshot {
+    return setCachedValue(key, snapshot, EXPLORE_CACHE_TTL_MS, true)
+  },
+
   async listExplore(
     params: RecipeQueryParams,
     role: ViewerRole,
@@ -30,7 +60,7 @@ export const recipeRequests = {
         role === 'ADMIN'
           ? adminApiService.listRecipes(params)
           : publicApiService.listRecipes(params),
-      { ttlMs: 20_000, force },
+      { ttlMs: EXPLORE_CACHE_TTL_MS, persist: true, force },
     )
   },
 
@@ -76,7 +106,7 @@ export const recipeRequests = {
         ])
         return { categories, tags }
       },
-      { ttlMs: 60_000, force },
+      { ttlMs: EXPLORE_CACHE_TTL_MS, persist: true, force },
     )
   },
 

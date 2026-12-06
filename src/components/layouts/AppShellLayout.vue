@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Sidebar from '@/components/ui/navigation/Sidebar.vue'
 import AppNavbar from '@/components/ui/navigation/AppNavbar.vue'
 import BreadCrumbs, { type CrumbItem } from '@/components/ui/navigation/BreadCrumbs.vue'
 import NotificationCard from '@/components/ui/card/NotificationCard.vue'
+import ScrollBoundaryBlur from '@/components/ui/effects/ScrollBoundaryBlur.vue'
 import { useNotification } from '@/composables/useNotification'
 import { useAuthSession } from '@/hooks/useAuthSession'
 import { accountRequests } from '@/requests/account.requests'
@@ -43,7 +44,48 @@ const breadcrumbs = computed<CrumbItem[]>(() => {
   return crumbs
 })
 
+const navContainerRef = ref<HTMLElement | null>(null)
+const scrollContainerRef = ref<HTMLElement | null>(null)
+provide('shellScrollContainer', scrollContainerRef)
+const navHeightPx = ref(58)
+const isNavbarHidden = ref(false)
+const isSidebarExpanded = ref(false)
+let navObserver: ResizeObserver | null = null
+
+function toggleSidebar() {
+  isSidebarExpanded.value = !isSidebarExpanded.value
+}
+
+function scrollExploreToTop() {
+  const feedEl =
+    scrollContainerRef.value ??
+    (document.querySelector('.thin-scrollbar') as HTMLElement | null)
+  if (feedEl) {
+    if (typeof feedEl.scrollTo === 'function') {
+      feedEl.scrollTo({ top: 0, behavior: 'smooth' })
+    } else {
+      feedEl.scrollTop = 0
+    }
+    return
+  }
+  if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+}
+
+function updateNavHeight() {
+  const headerEl = navContainerRef.value?.querySelector('header')
+  if (headerEl) {
+    const measured = Math.ceil(headerEl.getBoundingClientRect().height)
+    if (measured > 0) navHeightPx.value = measured
+  }
+}
+
 function navigateTo(path: string) {
+  if (path === '/explore' && route.path === '/explore') {
+    scrollExploreToTop()
+    return
+  }
   void router.push(path)
 }
 
@@ -63,27 +105,6 @@ function handleSearchSubmit() {
     query: searchQuery.value.trim() ? { q: searchQuery.value.trim() } : {},
   })
 }
-
-const navContainerRef = ref<HTMLElement | null>(null)
-const scrollContainerRef = ref<HTMLElement | null>(null)
-const navHeightPx = ref(58)
-const isNavbarHidden = ref(false)
-const isSidebarExpanded = ref(false)
-let navObserver: ResizeObserver | null = null
-
-function toggleSidebar() {
-  isSidebarExpanded.value = !isSidebarExpanded.value
-}
-
-
-function updateNavHeight() {
-  const headerEl = navContainerRef.value?.querySelector('header')
-  if (headerEl) {
-    const measured = Math.ceil(headerEl.getBoundingClientRect().height)
-    if (measured > 0) navHeightPx.value = measured
-  }
-}
-
 
 watch(
   () => route.fullPath,
@@ -136,10 +157,13 @@ async function handleLogout() {
 
       <!-- Global Notification Toast -->
       <div
-        class="fixed right-1 bottom-1 z-10000 px-4 w-full max-w-md pointer-events-none flex justify-center duration-300 ease-out"
+        class="fixed right-1 z-10000 px-4 w-full max-w-md pointer-events-none flex justify-center items-start duration-300 ease-out"
         :class="isNavbarHidden ? 'top-4' : 'top-18'"
       >
-        <div class="pointer-events-auto w-full">
+        <div
+          class="w-full"
+          :class="notification.visible ? 'pointer-events-auto' : 'pointer-events-none'"
+        >
           <NotificationCard
             :visible="notification.visible"
             :type="notification.type"
@@ -150,8 +174,8 @@ async function handleLogout() {
         </div>
       </div>
 
-      <div class="flex-1 flex overflow-hidden pt-8 w-full" :style="{ paddingTop: `${navHeightPx}px` }">
-        <div class="shrink-0 h-[calc(100svh-6.5rem)] sm:h-[calc(100svh-3.625rem)] min-h-120">
+      <div class="flex-1 min-h-0 flex overflow-hidden w-full" :style="{ paddingTop: `${navHeightPx}px` }">
+        <div class="shrink-0 h-full min-h-0">
           <Sidebar
             v-if="role !== 'PUBLIC'"
             :active-path="route.path"
@@ -162,15 +186,21 @@ async function handleLogout() {
         </div>
         <div
           ref="scrollContainerRef"
-          class="flex-1 min-w-0 h-[calc(100svh-6.5rem)] sm:h-[calc(100svh-3.625rem)] flex flex-col"
+          :style="{ '--shell-viewport-height': `calc(100vh - ${navHeightPx}px)` }"
+          class="flex-1 min-w-0 h-full min-h-0 flex flex-col overflow-y-scroll thin-scrollbar"
         >
-          <div v-if="route.path !== '/explore'" class="px-4 sm:px-6 pt-4">
+          <div v-if="route.path !== '/explore'" class="px-4 sm:px-6 py-4 shrink-0">
             <BreadCrumbs :items="breadcrumbs" @navigate="navigateTo('/explore')" />
           </div>
 
-          <main class="flex-1">
+          <ScrollBoundaryBlur
+            tag="main"
+            :scroll-container="scrollContainerRef"
+            :reset-key="route.fullPath"
+            class="flex-1 shrink-0 flex flex-col"
+          >
             <router-view />
-          </main>
+          </ScrollBoundaryBlur>
         </div>
       </div>
     </div>

@@ -1,45 +1,76 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import {
+  computed,
+  inject,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  watch,
+  type Ref,
+} from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Menu, RotateCcw, Sparkles, X } from 'lucide-vue-next'
+import { Loader2, Menu, RotateCcw, X } from 'lucide-vue-next'
 import heroBg from '@/assets/bg.jpg'
 import type {
   Category,
   CleanRecipeView,
   Difficulty,
   PaginationMeta,
+  RecipeQueryParams,
   RecipeSortOption,
   RecipeStatus,
   Tag,
 } from '@/api/types'
 import AppButton from '@/components/ui/button/AppButton.vue'
 import RecipeCard from '@/components/ui/card/RecipeCard.vue'
+import RecipeCardSkeleton from '@/components/ui/card/RecipeCardSkeleton.vue'
 import HeroBanner from '@/components/ui/hero/HeroBanner.vue'
 import AppFooter from '@/components/ui/navigation/AppFooter.vue'
 import { useNotification } from '@/composables/useNotification'
 import { useAuthSession } from '@/hooks/useAuthSession'
-import { recipeRequests } from '@/requests/recipe.requests'
+import { buildExploreFeedCacheKey, recipeRequests } from '@/requests/recipe.requests'
 import { extractApiErrorMessage } from '@/services/unwrap'
+
+const PAGE_SIZE = 12
+const LOAD_MORE_SKELETON_COUNT = 3
+const PREFETCH_OFFSET_PX = 320
 
 const route = useRoute()
 const router = useRouter()
 const { role } = useAuthSession()
 const { notifyClientError } = useNotification()
 
-const loading = ref(false)
+const loadingInitial = ref(true)
+const hasLoadedOnce = ref(false)
+const initialError = ref<string | null>(null)
+const loadingMore = ref(false)
+const loadMoreError = ref<string | null>(null)
 const showFilterDrawer = ref(false)
+const pageRootRef = ref<HTMLElement | null>(null)
+const injectedScrollContainer = inject<Ref<HTMLElement | null> | null>(
+  'shellScrollContainer',
+  null,
+)
 const gridSectionRef = ref<HTMLElement | null>(null)
+const sentinelRef = ref<HTMLElement | null>(null)
 const recipes = ref<CleanRecipeView[]>([])
 const categories = ref<Category[]>([])
 const tags = ref<Tag[]>([])
+const loadedPage = ref(1)
 const meta = ref<PaginationMeta>({
   totalItems: 0,
   page: 1,
-  limit: 9,
+  limit: PAGE_SIZE,
   totalPages: 1,
   hasPrev: false,
   hasNext: false,
 })
+
+let requestGeneration = 0
+let sentinelObserver: IntersectionObserver | null = null
+let scrollSaveTimer: ReturnType<typeof setTimeout> | null = null
 
 const filters = reactive<{
   q: string
@@ -48,7 +79,6 @@ const filters = reactive<{
   difficulty: '' | Difficulty
   sort: RecipeSortOption
   status: '' | RecipeStatus
-  page: number
 }>({
   q: typeof route.query.q === 'string' ? route.query.q : '',
   categoryId: '',
@@ -56,79 +86,326 @@ const filters = reactive<{
   difficulty: '',
   sort: 'latest',
   status: '',
-  page: 1,
 })
 
-// Public role uses limited preview per "Explore Page (Limit Recipe)" flowchart node.
-const effectiveLimit = computed(() => (role.value === 'PUBLIC' ? 6 : 9))
-const isPublicLimited = computed(() => role.value === 'PUBLIC')
+const hasMore = computed(() => meta.value.hasNext && recipes.value.length > 0)
 
-async function loadData(force = false) {
-  loading.value = true
+function buildFilterParams(): Omit<RecipeQueryParams, 'page' | 'limit'> {
+  return {
+    q: filters.q.trim() || undefined,
+    categoryId: filters.categoryId || undefined,
+    tagId: filters.tagId || undefined,
+    difficulty: filters.difficulty || undefined,
+    sort: filters.sort,
+    status: role.value === 'ADMIN' && filters.status ? filters.status : undefined,
+  }
+}
+
+function getCurrentFeedCacheKey(): string {
+  return buildExploreFeedCacheKey(role.value, buildFilterParams())
+}
+
+function mergeUniqueRecipes(
+  existing: CleanRecipeView[],
+  incoming: CleanRecipeView[],
+): CleanRecipeView[] {
+  const seen = new Set(existing.map((item) => item.id))
+  const next = [...existing]
+  for (const item of incoming) {
+    if (!seen.has(item.id)) {
+      seen.add(item.id)
+      next.push(item)
+    }
+  }
+  return next
+}
+
+function getScrollContainerElement(): HTMLElement | null {
+  return (
+    injectedScrollContainer?.value ??
+    (pageRootRef.value?.closest('.thin-scrollbar') as HTMLElement | null) ??
+    null
+  )
+}
+
+function persistFeedSnapshot(): void {
+  if (recipes.value.length === 0) return
+  recipeRequests.saveExploreFeedSnapshot(getCurrentFeedCacheKey(), {
+    items: recipes.value,
+    meta: meta.value,
+    lastLoadedPage: loadedPage.value,
+    scrollTop: getScrollContainerElement()?.scrollTop ?? 0,
+  })
+}
+
+function schedulePersistScrollPosition(): void {
+  if (scrollSaveTimer) clearTimeout(scrollSaveTimer)
+  scrollSaveTimer = setTimeout(() => {
+    persistFeedSnapshot()
+  }, 250)
+}
+
+function setupSentinelObserver(): void {
+  sentinelObserver?.disconnect()
+  sentinelObserver = null
+  const scrollRoot = getScrollContainerElement()
+  if (
+    typeof IntersectionObserver === 'undefined' ||
+    !sentinelRef.value ||
+    !scrollRoot
+  ) {
+    return
+  }
+  sentinelObserver = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting) && !loadMoreError.value) {
+        void loadNextPage()
+      }
+    },
+    {
+      root: scrollRoot,
+      rootMargin: `${PREFETCH_OFFSET_PX}px 0px`,
+      threshold: 0,
+    },
+  )
+  sentinelObserver.observe(sentinelRef.value)
+}
+
+function maybePrefetchNextIfSentinelVisible(): void {
+  const root = getScrollContainerElement()
+  const sentinel = sentinelRef.value
+  if (!root || !sentinel || root.clientHeight === 0 || !hasMore.value || loadMoreError.value) {
+    return
+  }
+  const rootRect = root.getBoundingClientRect()
+  const sentinelRect = sentinel.getBoundingClientRect()
+  if (sentinelRect.top <= rootRect.bottom + PREFETCH_OFFSET_PX) {
+    void loadNextPage()
+  }
+}
+
+async function loadInitialFeed(force = false): Promise<void> {
+  requestGeneration += 1
+  const currentRequestId = requestGeneration
+  loadingMore.value = false
+  loadMoreError.value = null
+  initialError.value = null
+
+  const feedCacheKey = getCurrentFeedCacheKey()
+  const cachedSnapshot = !force ? recipeRequests.getExploreFeedSnapshot(feedCacheKey) : undefined
+
+  if (cachedSnapshot && cachedSnapshot.items.length > 0) {
+    recipes.value = cachedSnapshot.items
+    meta.value = cachedSnapshot.meta
+    loadedPage.value = cachedSnapshot.lastLoadedPage
+    hasLoadedOnce.value = true
+    loadingInitial.value = false
+
+    try {
+      const tax = await recipeRequests.listTaxonomy(false)
+      if (currentRequestId !== requestGeneration) return
+      categories.value = tax.categories
+      tags.value = tax.tags
+    } catch {
+      // Keep cached cards visible even if taxonomy refresh fails.
+    }
+
+    await nextTick()
+    const scrollEl = getScrollContainerElement()
+    if (scrollEl) {
+      scrollEl.scrollTop = cachedSnapshot.scrollTop
+    }
+    setupSentinelObserver()
+    maybePrefetchNextIfSentinelVisible()
+    return
+  }
+
+  // Clear previous filter/role results so skeletons render cleanly instead of stale cards.
+  recipes.value = []
+  loadedPage.value = 1
+  meta.value = {
+    totalItems: 0,
+    page: 1,
+    limit: PAGE_SIZE,
+    totalPages: 1,
+    hasPrev: false,
+    hasNext: false,
+  }
+  const scrollEl = getScrollContainerElement()
+  if (scrollEl) {
+    scrollEl.scrollTop = 0
+  }
+
+  loadingInitial.value = true
   try {
-    const [tax, catalog] = await Promise.all([
-      recipeRequests.listTaxonomy(force),
+    const [taxResult, catalog] = await Promise.all([
+      recipeRequests.listTaxonomy(force).catch(() => null),
       recipeRequests.listExplore(
         {
-          q: filters.q.trim() || undefined,
-          categoryId: filters.categoryId || undefined,
-          tagId: filters.tagId || undefined,
-          difficulty: filters.difficulty || undefined,
-          sort: filters.sort,
-          status: role.value === 'ADMIN' && filters.status ? filters.status : undefined,
-          page: isPublicLimited.value ? 1 : filters.page,
-          limit: effectiveLimit.value,
+          ...buildFilterParams(),
+          page: 1,
+          limit: PAGE_SIZE,
         },
         role.value,
         force,
       ),
     ])
 
-    categories.value = tax.categories
-    tags.value = tax.tags
+    if (currentRequestId !== requestGeneration) return
+
+    if (taxResult) {
+      categories.value = taxResult.categories
+      tags.value = taxResult.tags
+    }
     recipes.value = catalog.items
     meta.value = catalog.meta
+    loadedPage.value = 1
+    initialError.value = null
+    hasLoadedOnce.value = true
+    loadingInitial.value = false
+
+    persistFeedSnapshot()
+
+    await nextTick()
+    setupSentinelObserver()
+    maybePrefetchNextIfSentinelVisible()
   } catch (error) {
-    notifyClientError(extractApiErrorMessage(error, 'Failed to load recipes.'))
+    if (currentRequestId !== requestGeneration) return
+    const message = extractApiErrorMessage(error, 'Failed to load recipes.')
+    initialError.value = message
+    hasLoadedOnce.value = true
+    loadingInitial.value = false
+    notifyClientError(message)
   } finally {
-    loading.value = false
+    if (currentRequestId === requestGeneration) {
+      loadingInitial.value = false
+    }
   }
 }
+
+async function loadNextPage(): Promise<void> {
+  if (loadingInitial.value || loadingMore.value || !hasMore.value) return
+
+  const currentRequestId = requestGeneration
+  const nextPage = loadedPage.value + 1
+  const targetCacheKey = getCurrentFeedCacheKey()
+
+  loadingMore.value = true
+  loadMoreError.value = null
+  try {
+    const catalog = await recipeRequests.listExplore(
+      {
+        ...buildFilterParams(),
+        page: nextPage,
+        limit: PAGE_SIZE,
+      },
+      role.value,
+      false,
+    )
+
+    if (currentRequestId !== requestGeneration || targetCacheKey !== getCurrentFeedCacheKey()) {
+      return
+    }
+
+    const merged = mergeUniqueRecipes(recipes.value, catalog.items)
+    const receivedNewCards = merged.length > recipes.value.length
+    recipes.value = merged
+    loadedPage.value = nextPage
+    meta.value = receivedNewCards ? catalog.meta : { ...catalog.meta, hasNext: false }
+
+    persistFeedSnapshot()
+
+    await nextTick()
+    maybePrefetchNextIfSentinelVisible()
+  } catch (error) {
+    if (currentRequestId !== requestGeneration) return
+    loadMoreError.value = extractApiErrorMessage(error, 'Failed to load more recipes.')
+  } finally {
+    if (currentRequestId === requestGeneration) {
+      loadingMore.value = false
+    }
+  }
+}
+
+function handleFeedScroll(): void {
+  const el = getScrollContainerElement()
+  if (!el) return
+
+  schedulePersistScrollPosition()
+
+  if (
+    el.scrollHeight > el.clientHeight &&
+    el.scrollTop + el.clientHeight >= el.scrollHeight - PREFETCH_OFFSET_PX &&
+    !loadMoreError.value
+  ) {
+    void loadNextPage()
+  }
+}
+
+let attachedScrollEl: HTMLElement | null = null
+
+function syncScrollListener(): void {
+  const nextEl = getScrollContainerElement()
+  if (attachedScrollEl === nextEl) return
+  if (attachedScrollEl) {
+    attachedScrollEl.removeEventListener('scroll', handleFeedScroll)
+  }
+  attachedScrollEl = nextEl
+  if (attachedScrollEl) {
+    attachedScrollEl.addEventListener('scroll', handleFeedScroll, { passive: true })
+  }
+}
+
 
 watch(
   () => route.query.q,
   (q) => {
-    filters.q = typeof q === 'string' ? q : ''
-    filters.page = 1
-    void loadData()
+    const nextQ = typeof q === 'string' ? q : ''
+    if (nextQ === filters.q) return
+    filters.q = nextQ
+    void loadInitialFeed()
   },
 )
 
 watch(
   () => [filters.categoryId, filters.tagId, filters.difficulty, filters.sort, filters.status],
   () => {
-    filters.page = 1
-    void loadData()
-  },
-)
-
-watch(
-  () => filters.page,
-  () => {
-    void loadData()
+    void loadInitialFeed()
   },
 )
 
 watch(
   () => role.value,
   () => {
-    filters.page = 1
-    void loadData(true)
+    void loadInitialFeed(true)
+  },
+)
+
+watch(
+  () => injectedScrollContainer?.value,
+  () => {
+    syncScrollListener()
+    setupSentinelObserver()
   },
 )
 
 onMounted(() => {
-  void loadData()
+  syncScrollListener()
+  void loadInitialFeed()
+})
+
+onBeforeUnmount(() => {
+  if (attachedScrollEl) {
+    attachedScrollEl.removeEventListener('scroll', handleFeedScroll)
+    attachedScrollEl = null
+  }
+  sentinelObserver?.disconnect()
+  sentinelObserver = null
+  if (scrollSaveTimer) {
+    clearTimeout(scrollSaveTimer)
+    scrollSaveTimer = null
+  }
+  persistFeedSnapshot()
 })
 
 function resetFilters() {
@@ -138,7 +415,6 @@ function resetFilters() {
   filters.difficulty = ''
   filters.sort = 'latest'
   filters.status = ''
-  filters.page = 1
   if (route.query.q) {
     void router.replace({ path: '/explore', query: {} })
   }
@@ -179,20 +455,19 @@ const hasDrawerFilters = computed(() =>
 )
 
 function cardStaggerStyle(index: number): Record<string, string> {
-  return { '--card-enter-delay': `${Math.min(index, 8) * 45}ms` }
+  return { '--card-enter-delay': `${Math.min(index % PAGE_SIZE, 8) * 45}ms` }
 }
 
-function changePage(nextPage: number) {
-  filters.page = nextPage
-  if (gridSectionRef.value && typeof gridSectionRef.value.scrollIntoView === 'function') {
-    gridSectionRef.value.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
+function formatRecipeRating(recipe: CleanRecipeView): string {
+  if (!recipe.reviewCount || recipe.reviewCount <= 0) return 'New'
+  const numeric = Number(recipe.averageRating)
+  return Number.isFinite(numeric) ? numeric.toFixed(1) : 'New'
 }
 </script>
 
 <template>
-  <div class="grid grid-rows-1 h-full min-h-0">
-    <div class="">
+  <div ref="pageRootRef" class="flex flex-col flex-1">
+    <div class="sticky top-0 z-20 bg-background">
       <!-- Category Strip -->
       <section
         v-if="role !== 'PUBLIC'"
@@ -328,16 +603,6 @@ function changePage(nextPage: number) {
 
             <div class="flex items-center gap-2.5">
               <Transition name="filter-chip">
-                <span
-                  v-if="loading && recipes.length > 0"
-                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary text-secondary-foreground font-medium animate-pulse"
-                >
-                  <Sparkles class="w-3 h-3" />
-                  <span>Updating...</span>
-                </span>
-              </Transition>
-
-              <Transition name="filter-chip">
                 <button
                   v-if="hasActiveFilters"
                   type="button"
@@ -354,10 +619,10 @@ function changePage(nextPage: number) {
       </Transition>
     </div>
 
-    <div class="flex-1  h-[calc(100svh-6.5rem)] sm:h-[calc(100svh-3.625rem)] min-h-0 flex flex-col overflow-y-auto thin-scrollbar">
+    <div class="relative flex-1 flex flex-col">
       <div
         v-if="role === 'PUBLIC'"
-        class="w-full "
+        class="w-full min-h-(--shell-viewport-height,calc(100vh-3.5rem)) shrink-0 flex"
       >
         <HeroBanner
           fullscreen
@@ -366,96 +631,115 @@ function changePage(nextPage: number) {
           description="Explore authentic Cambodian and homemade recipes powered live by the NestJS + PostgreSQL API."
           :cta-label="heroCtaLabel"
           :image-src="heroBg"
-          :stat-value="`${meta.totalItems}`"
+          :stat-value="loadingInitial && recipes.length === 0 ? '...' : `${meta.totalItems}`"
           stat-label="Matching recipes in the live catalog."
           :avatar-names="['VK', 'SP', 'DC']"
           @cta="handleHeroCta"
         />
       </div>
 
-      <!-- Recipe Grid -->
+      <!-- Recipe Grid (YouTube-style incremental 12-card feed) -->
       <section ref="gridSectionRef" class="px-4 sm:px-6 py-8 space-y-6">
-        <Transition name="explore-stage" mode="out-in">
-          <div
-            v-if="loading && recipes.length === 0"
-            key="skeletons"
-            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
-          >
-            <div
-              v-for="n in 6"
-              :key="n"
-              class="h-64 rounded-xl border border-border bg-card animate-pulse"
-            />
-          </div>
-
-          <div
-            v-else-if="recipes.length === 0"
-            key="empty"
-            class="rounded-xl border border-border bg-card p-10 text-center space-y-3"
-          >
-            <p class="text-sm font-medium text-muted-foreground">
-              No recipes match your current filters.
-            </p>
-            <AppButton size="sm" variant="outline" @click="resetFilters">Reset Filters</AppButton>
-          </div>
-
-          <TransitionGroup
-            v-else
-            key="grid"
-            name="recipe-grid"
-            tag="div"
-            appear
-            :class="
-              loading ? 'opacity-65 scale-[0.995] pointer-events-none' : 'opacity-100 scale-100'
-            "
-            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 transition-all duration-300 ease-out"
-          >
-            <RecipeCard
-              v-for="(rec, index) in recipes"
-              :key="rec.id"
-              :style="cardStaggerStyle(index)"
-              :recipe="rec"
-              :author-name="rec.author?.name ?? 'Chef'"
-              :category-name="rec.category?.name ?? 'General'"
-              :rating="rec.reviewCount ? rec.averageRating.toFixed(1) : 'New'"
-              @select="(id) => router.push(`/recipes/${id}`)"
-            />
-          </TransitionGroup>
-        </Transition>
+        <div
+          v-if="loadingInitial && recipes.length === 0"
+          role="status"
+          aria-busy="true"
+          aria-label="Loading recipes"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
+        >
+          <RecipeCardSkeleton v-for="n in PAGE_SIZE" :key="n" />
+        </div>
 
         <div
-          v-if="!isPublicLimited && meta.totalPages > 1"
-          class="flex items-center justify-center gap-2"
+          v-else-if="initialError"
+          class="rounded-xl border border-border bg-card p-10 text-center space-y-3"
         >
-          <AppButton
-            size="sm"
-            :disabled="!meta.hasPrev || loading"
-            class="transition-all duration-200 active:scale-95"
-            @click="changePage(filters.page - 1)"
-          >
-            Prev
-          </AppButton>
-          <span class="px-2 text-xs text-muted-foreground font-medium">
-            Page {{ meta.page }} / {{ meta.totalPages }}
-          </span>
-          <AppButton
-            size="sm"
-            :disabled="!meta.hasNext || loading"
-            class="transition-all duration-200 active:scale-95"
-            @click="changePage(filters.page + 1)"
-          >
-            Next
+          <p class="text-sm font-medium text-muted-foreground">
+            {{ initialError }}
+          </p>
+          <AppButton size="sm" variant="outline" @click="loadInitialFeed(true)">
+            Retry
           </AppButton>
         </div>
+
+        <div
+          v-else-if="hasLoadedOnce && recipes.length === 0"
+          class="rounded-xl border border-border bg-card p-10 text-center space-y-3"
+        >
+          <p class="text-sm font-medium text-muted-foreground">
+            No recipes match your current filters.
+          </p>
+          <AppButton v-if="hasActiveFilters" size="sm" variant="outline" @click="resetFilters">
+            Reset Filters
+          </AppButton>
+        </div>
+
+        <TransitionGroup
+          v-else-if="recipes.length > 0"
+          name="recipe-grid"
+          tag="div"
+          appear
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
+        >
+          <RecipeCard
+            v-for="(rec, index) in recipes"
+            :key="rec.id"
+            :style="cardStaggerStyle(index)"
+            :recipe="rec"
+            :author-name="rec.author?.name ?? 'Chef'"
+            :category-name="rec.category?.name ?? 'General'"
+            :rating="formatRecipeRating(rec)"
+            @select="(id) => router.push(`/recipes/${id}`)"
+          />
+        </TransitionGroup>
+
+        <!-- YouTube-style Load-More Skeleton Shimmer Row -->
+        <div
+          v-if="loadingMore"
+          role="status"
+          aria-busy="true"
+          aria-label="Loading more recipes"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
+        >
+          <RecipeCardSkeleton v-for="n in LOAD_MORE_SKELETON_COUNT" :key="`more-${n}`" />
+        </div>
+
+        <!-- Scroll Sentinel & Feed Status -->
+        <div
+          ref="sentinelRef"
+          class="flex flex-col items-center justify-center gap-2 py-2 text-xs text-muted-foreground"
+        >
+          <span v-if="loadingMore" class="inline-flex items-center gap-1.5 font-medium">
+            <Loader2 class="w-3.5 h-3.5 animate-spin text-primary" />
+            <span>Loading more recipes...</span>
+          </span>
+
+          <div
+            v-else-if="loadMoreError"
+            class="inline-flex items-center gap-3 rounded-full border border-border bg-card px-4 py-1.5"
+          >
+            <span>{{ loadMoreError }}</span>
+            <button
+              type="button"
+              @click="loadNextPage()"
+              class="font-semibold text-primary hover:underline cursor-pointer"
+            >
+              Retry
+            </button>
+          </div>
+
+          <div
+            v-else-if="!hasMore && recipes.length > 0 && role !== 'PUBLIC'"
+            class="inline-flex items-center gap-3 text-[11px]"
+          >
+            <span>New recipes are coming soon!</span>
+          </div>
+        </div>
       </section>
+
       <div v-if="role === 'PUBLIC'">
         <AppFooter
           :role="role"
-          :show-guest-limit="isPublicLimited && meta.totalItems > effectiveLimit"
-          :shown-count="effectiveLimit"
-          :total-count="meta.totalItems"
-          :category-count="categories.length"
-          :tag-count="tags.length"
           @navigate="
             (path) => {
               void router.push(path)
@@ -468,28 +752,6 @@ function changePage(nextPage: number) {
 </template>
 
 <style scoped>
-.explore-stage-enter-active {
-  transition:
-    opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.explore-stage-leave-active {
-  transition:
-    opacity 160ms ease-in,
-    transform 160ms ease-in;
-}
-
-.explore-stage-enter-from {
-  opacity: 0;
-  transform: translateY(10px);
-}
-
-.explore-stage-leave-to {
-  opacity: 0;
-  transform: translateY(-6px);
-}
-
 .recipe-grid-enter-active {
   transition:
     opacity 380ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -554,8 +816,6 @@ function changePage(nextPage: number) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .explore-stage-enter-active,
-  .explore-stage-leave-active,
   .recipe-grid-enter-active,
   .recipe-grid-leave-active,
   .recipe-grid-move,

@@ -35,15 +35,14 @@ function navTabClass(isActive: boolean): string {
 
 function iconActionClass(isActive = false): string {
   return isActive
-    ? 'bg-background! text-primary! border-background!'
-    : 'bg-primary-foreground/10! text-primary-foreground! border-primary-foreground/25! hover:bg-primary-foreground/20!'
+    ? 'bg-background! text-primary!'
+    : 'bg-primary-foreground/10! text-primary-foreground! hover:bg-primary-foreground/20!'
 }
 </script>
 
 <template>
   <header
-    class="w-full fixed top-0 left-0 z-9999 bg-primary text-primary-foreground flex flex-row"
-    :class="hidden ? '-translate-y-full pointer-events-none' : 'translate-y-0'"
+    class="w-full h-14 fixed top-0 left-0 z-9999 bg-primary/85 backdrop-blur-md shadow-lg shadow-black/10 text-primary-foreground flex flex-row"
   >
     <div
       v-if="role !== 'PUBLIC'"
@@ -87,7 +86,7 @@ function iconActionClass(isActive = false): string {
             @input="$emit('update:searchQuery', ($event.target as HTMLInputElement).value)"
             type="search"
             placeholder="Search recipes..."
-            class="w-full pl-9 pr-3 py-1.5 text-sm bg-background text-foreground placeholder:text-muted-foreground border border-primary-foreground/20 rounded-full focus:outline-none focus:border-primary-foreground/60 focus:ring-2 focus:ring-primary-foreground/25"
+            class="w-full pl-9 pr-3 py-1.5 text-sm bg-background text-foreground placeholder:text-muted-foreground border-0 rounded-full focus:outline-none focus:ring-2 focus:ring-primary-foreground/25"
           />
         </form>
       </div>
@@ -97,13 +96,13 @@ function iconActionClass(isActive = false): string {
         <nav
           v-if="role !== 'PUBLIC'"
           aria-label="Primary navigation"
-          class="inline-flex rounded-lg border border-primary-foreground/25 overflow-hidden bg-primary-foreground/10 text-primary-foreground"
+          class="inline-flex rounded-lg overflow-hidden bg-primary-foreground/10 text-primary-foreground"
         >
           <button
             type="button"
             @click="$emit('navigate', '/explore')"
             :class="navTabClass(activePath.startsWith('/explore'))"
-            class="px-3 py-1.5 text-xs font-medium border-r last:border-r-0 border-primary-foreground/20 transition-colors cursor-pointer"
+            class="px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
           >
             Explore
           </button>
@@ -112,7 +111,7 @@ function iconActionClass(isActive = false): string {
             type="button"
             @click="$emit('navigate', '/saved')"
             :class="navTabClass(activePath.startsWith('/saved'))"
-            class="px-3 py-1.5 text-xs font-medium border-r last:border-r-0 border-primary-foreground/20 transition-colors cursor-pointer"
+            class="px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
           >
             Saved
           </button>
@@ -122,7 +121,7 @@ function iconActionClass(isActive = false): string {
             type="button"
             @click="$emit('navigate', '/member/recipes')"
             :class="navTabClass(activePath.startsWith('/member/recipes'))"
-            class="px-3 py-1.5 text-xs font-medium border-r last:border-r-0 border-primary-foreground/20 transition-colors cursor-pointer inline-flex items-center gap-1"
+            class="px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer inline-flex items-center gap-1"
           >
             <ChefHat class="w-3.5 h-3.5" />
             <span>My Recipes</span>
@@ -133,7 +132,7 @@ function iconActionClass(isActive = false): string {
             type="button"
             @click="$emit('navigate', '/admin/recipes')"
             :class="navTabClass(activePath.startsWith('/admin'))"
-            class="px-3 py-1.5 text-xs font-medium border-r last:border-r-0 border-primary-foreground/20 transition-colors cursor-pointer inline-flex items-center gap-1"
+            class="px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer inline-flex items-center gap-1"
           >
             <Shield class="w-3.5 h-3.5" />
             <span>Admin</span>
@@ -145,14 +144,14 @@ function iconActionClass(isActive = false): string {
           <AppButton
             size="sm"
             variant="ghost"
-            class="border-primary-foreground/35! text-primary-foreground! hover:bg-primary-foreground/15! hover:text-primary-foreground!"
+            class="border-transparent! bg-primary-foreground/10! text-primary-foreground! hover:bg-primary-foreground/20! hover:text-primary-foreground!"
             @click="$emit('navigate', '/login')"
             >Login</AppButton
           >
           <AppButton
             size="sm"
             variant="secondary"
-            class="bg-background! text-primary! border-background! hover:bg-secondary! hover:text-secondary-foreground!"
+            class="bg-background! text-primary! border-transparent! hover:bg-secondary! hover:text-secondary-foreground!"
             @click="$emit('navigate', '/register')"
             >Register</AppButton
           >
@@ -202,7 +201,7 @@ function iconActionClass(isActive = false): string {
           <ButtonIcon
             size="sm"
             label="Sign out"
-            class="bg-primary-foreground/10! text-primary-foreground! border-primary-foreground/25! hover:bg-destructive! hover:text-destructive-foreground! hover:border-destructive!"
+            class="bg-primary-foreground/10! text-primary-foreground! hover:bg-destructive! hover:text-destructive-foreground!"
             @click="$emit('logout')"
           >
             <LogOut class="w-4 h-4" />

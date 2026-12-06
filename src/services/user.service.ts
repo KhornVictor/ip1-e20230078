@@ -28,10 +28,12 @@ export const userApiService = {
     return unwrapData(res.data)
   },
 
-  async toggleFavorite(recipeId: string): Promise<{ favorited: boolean }> {
-    const res = await api.post<ApiSuccessEnvelope<{ favorited: boolean }>>(
-      USER_URLS.favoriteRecipe(recipeId),
-    )
+  async toggleFavorite(
+    recipeId: string,
+  ): Promise<{ recipeId?: string; favorited: boolean; favoriteCount?: number }> {
+    const res = await api.post<
+      ApiSuccessEnvelope<{ recipeId?: string; favorited: boolean; favoriteCount?: number }>
+    >(USER_URLS.favoriteRecipe(recipeId))
     return unwrapData(res.data)
   },
 

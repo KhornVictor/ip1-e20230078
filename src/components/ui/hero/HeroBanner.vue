@@ -27,7 +27,7 @@ defineEmits<{ (e: 'cta'): void }>()
   <section
     :class="
       fullscreen
-        ? 'rounded-none min-h-[calc(100svh-6.5rem)] sm:min-h-[calc(100svh-3.625rem)] p-6 sm:p-15 lg:p-20'
+        ? 'rounded-none min-h-full flex-1 p-6 sm:p-15 lg:p-20'
         : 'min-h-85 sm:min-h-105 rounded-3xl p-6 sm:p-10'
     "
     class="group relative w-full h-full overflow-hidden flex items-end"

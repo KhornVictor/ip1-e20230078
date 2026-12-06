@@ -109,14 +109,17 @@ export interface ReviewItem {
   recipeId: string
   createdAt: string
   updatedAt: string
+  reviewer?: UserSummary | null
   user?: UserSummary | null
 }
 
 export interface RecipeReviewsPayload {
   recipeId: string
   averageRating: number
-  totalReviews: number
-  reviews: ReviewItem[]
+  reviewCount?: number
+  totalReviews?: number
+  items?: ReviewItem[]
+  reviews?: ReviewItem[]
 }
 
 export interface ChefProfile {
@@ -130,9 +133,13 @@ export interface ChefProfile {
 }
 
 export interface FollowEntry {
-  followerId: string
-  followingId: string
-  createdAt: string
+  id?: string
+  name?: string
+  role?: UserRole
+  followedAt?: string
+  followerId?: string
+  followingId?: string
+  createdAt?: string
   follower?: UserSummary
   following?: UserSummary
 }

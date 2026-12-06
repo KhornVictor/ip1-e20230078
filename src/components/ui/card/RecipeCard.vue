@@ -1,19 +1,27 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { Clock, User, Star, Utensils } from 'lucide-vue-next'
+import type { CleanRecipeView } from '@/api/types'
 import type { Recipe } from '@/assets/data/mockData'
 
 interface Props {
-  recipe: Recipe
+  recipe: CleanRecipeView | Recipe
   authorName: string
   categoryName: string
   rating: string
 }
 
-defineProps<Props>()
+const props = defineProps<Props>()
 defineEmits<{ (e: 'select', recipeId: string): void }>()
 
 const imgFailed = ref(false)
+
+watch(
+  () => props.recipe.imageUrl,
+  () => {
+    imgFailed.value = false
+  },
+)
 </script>
 
 <template>
@@ -27,8 +35,8 @@ const imgFailed = ref(false)
       <!-- Thumbnail -->
       <div class="aspect-16/10 w-full bg-muted overflow-hidden relative flex items-center justify-center">
         <img
-          v-if="recipe.imageUrl && !imgFailed"
-          :src="recipe.imageUrl"
+          v-if="recipe.imageUrl?.trim() && !imgFailed"
+          :src="recipe.imageUrl.trim()"
           :alt="recipe.title"
           @error="imgFailed = true"
           class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
@@ -47,11 +55,11 @@ const imgFailed = ref(false)
       </div>
 
       <!-- Card Body -->
-      <div class="p-4 space-y-1.5">
+      <div class="p-4 space-y-2">
         <div class="flex items-center justify-between text-xs text-muted-foreground">
           <span class="inline-flex items-center gap-1">
             <Clock class="w-3.5 h-3.5" />
-            {{ recipe.cookingTimeMinutes }} mins
+            {{ recipe.cookingTimeMinutes ?? 0 }} mins
           </span>
           <span class="px-2 py-0.5 rounded bg-secondary text-secondary-foreground text-[10px] font-semibold">
             {{ recipe.difficulty }}
@@ -59,11 +67,11 @@ const imgFailed = ref(false)
         </div>
 
         <h3 class="text-base font-bold text-card-foreground group-hover:text-primary transition-colors line-clamp-1">
-          {{ recipe.title }}
+          {{ recipe.title?.trim() || 'Untitled Recipe' }}
         </h3>
 
-        <p class="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
-          {{ recipe.description || 'Homemade recipe shared by the CookShare community.' }}
+        <p class="text-xs text-muted-foreground line-clamp-2 leading-relaxed min-h-[2.45rem]">
+          {{ recipe.description?.trim() || 'Homemade recipe shared by the CookShare community.' }}
         </p>
       </div>
     </div>
