@@ -1254,4 +1254,58 @@ describe('CookShare 4-Role API Full Flowchart Pipeline (e2e)', () => {
       .set('Cookie', cookie3)
       .expect(401);
   });
+
+  it('Public (/api/v1/public/recipes) is capped at 12 recipes while authenticated users query all recipes', async () => {
+    const authorId = store.users.find((u) => u.email === 'sokha@test.kh')!.id;
+    for (let i = 1; i <= 15; i += 1) {
+      await store.recipesRepo.createWithRelations({
+        title: `Bulk Catalog Recipe ${i}`,
+        description: `Sample description ${i}`,
+        cookingTimeMinutes: 10 + i,
+        difficulty: Difficulty.EASY,
+        imageUrl: null,
+        categoryId,
+        authorId,
+        ingredients: [{ name: 'Salt', quantity: 1, unit: 'tsp' }],
+        steps: [{ stepNumber: 1, instruction: 'Cook well.' }],
+        tagIds: [],
+      });
+    }
+
+    const publicDefaultRes = await request(app.getHttpServer())
+      .get('/api/v1/public/recipes')
+      .expect(200);
+    const publicDefaultBody = publicDefaultRes.body as {
+      data: unknown[];
+      meta: { totalItems: number; limit: number; hasNext: boolean };
+    };
+    expect(publicDefaultBody.data).toHaveLength(12);
+    expect(publicDefaultBody.meta.totalItems).toBe(12);
+    expect(publicDefaultBody.meta.limit).toBe(12);
+    expect(publicDefaultBody.meta.hasNext).toBe(false);
+
+    const publicOversizedRes = await request(app.getHttpServer())
+      .get('/api/v1/public/recipes?page=1&limit=30')
+      .expect(200);
+    expect((publicOversizedRes.body as { data: unknown[] }).data).toHaveLength(
+      12,
+    );
+
+    const publicPage2Res = await request(app.getHttpServer())
+      .get('/api/v1/public/recipes?page=2&limit=12')
+      .expect(200);
+    expect((publicPage2Res.body as { data: unknown[] }).data).toHaveLength(0);
+
+    const authAllRes = await request(app.getHttpServer())
+      .get('/api/v1/public/recipes?page=1&limit=30')
+      .set('Authorization', `Bearer ${authUserToken}`)
+      .expect(200);
+    const authAllBody = authAllRes.body as {
+      data: unknown[];
+      meta: { totalItems: number; limit: number };
+    };
+    expect(authAllBody.data.length).toBeGreaterThan(12);
+    expect(authAllBody.meta.totalItems).toBeGreaterThan(12);
+    expect(authAllBody.meta.limit).toBe(30);
+  });
 });

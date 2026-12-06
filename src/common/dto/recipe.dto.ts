@@ -206,5 +206,5 @@ export class QueryRecipesDto {
   @IsInt({ message: 'limit must be an integer' })
   @Min(1, { message: 'limit must be at least 1' })
   @Max(50, { message: 'limit cannot exceed 50' })
-  limit?: number = 9;
+  limit?: number;
 }

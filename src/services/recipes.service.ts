@@ -21,6 +21,9 @@ import {
   type SanitizedUserSummary,
 } from './shared-data.service';
 
+const PUBLIC_RECIPE_LIMIT = 12;
+const DEFAULT_AUTHENTICATED_LIMIT = 9;
+
 export interface CleanRecipeView {
   id: string;
   title: string;
@@ -63,17 +66,36 @@ export class RecipesService {
     viewer?: AuthenticatedUser,
     options?: { forceAuthorId?: string },
   ): Promise<ControllerResponseEnvelope<CleanRecipeView[]>> {
+    const isPublicViewer = !viewer;
+    const requestedLimit =
+      query.limit ??
+      (isPublicViewer ? PUBLIC_RECIPE_LIMIT : DEFAULT_AUTHENTICATED_LIMIT);
     const { page, limit, offset } = this.sharedDataService.normalizePagination(
       query.page ?? 1,
-      query.limit ?? 9,
+      requestedLimit,
     );
+    const responseLimit = isPublicViewer
+      ? Math.min(limit, PUBLIC_RECIPE_LIMIT)
+      : limit;
 
     if (query.savedOnly && !viewer) {
       return toPaginatedEnvelope(
         [],
-        this.sharedDataService.buildPaginationMeta(0, page, limit),
+        this.sharedDataService.buildPaginationMeta(0, page, responseLimit),
       );
     }
+
+    // Public (unauthenticated) users can browse at most the first 12 recipes.
+    if (isPublicViewer && offset >= PUBLIC_RECIPE_LIMIT) {
+      return toPaginatedEnvelope(
+        [],
+        this.sharedDataService.buildPaginationMeta(0, page, responseLimit),
+      );
+    }
+
+    const queryLimit = isPublicViewer
+      ? Math.min(limit, PUBLIC_RECIPE_LIMIT - offset)
+      : limit;
 
     const isAdmin = viewer?.role === UserRole.ADMIN;
     const isOwnScope =
@@ -93,7 +115,7 @@ export class RecipesService {
         authorId: options?.forceAuthorId ?? query.authorId,
         savedByUserId: query.savedOnly ? viewer?.id : undefined,
         offset,
-        limit,
+        limit: queryLimit,
       });
 
     const favoritedSet = await this.recipesRepository.getUserFavoritedSet(
@@ -113,7 +135,14 @@ export class RecipesService {
       ),
     );
 
-    const meta = this.sharedDataService.buildPaginationMeta(count, page, limit);
+    const visibleCount = isPublicViewer
+      ? Math.min(count, PUBLIC_RECIPE_LIMIT)
+      : count;
+    const meta = this.sharedDataService.buildPaginationMeta(
+      visibleCount,
+      page,
+      responseLimit,
+    );
     return toPaginatedEnvelope(items, meta);
   }
 
