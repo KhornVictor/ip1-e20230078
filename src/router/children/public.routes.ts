@@ -17,7 +17,7 @@ export const PublicRoutes: RouteRecordRaw[] = [
   {
     path: 'chefs/:id',
     name: 'chef-profile',
-    component: () => import('@/pages/public/MemberProfilePage.vue'),
+    component: () => import('@/pages/user/MemberProfilePage.vue'),
     meta: { breadcrumb: 'Chef Profile' },
   },
 ]

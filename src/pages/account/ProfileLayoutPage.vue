@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UserAvatar from '@/components/ui/avatar/UserAvatar.vue'
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
@@ -24,7 +25,7 @@ interface ProfileNavItem {
 }
 
 const allItems: ProfileNavItem[] = [
-  { to: '/profile/info', label: 'Personal Information', icon: User },
+  { to: '/settings/info', label: 'Personal Information', icon: User },
   {
     to: '/member/recipes',
     label: 'My Recipes (CRUD)',
@@ -37,10 +38,10 @@ const allItems: ProfileNavItem[] = [
     icon: Bell,
     roles: ['MEMBER', 'ADMIN'],
   },
-  { to: '/profile/security', label: 'Privacy & Security', icon: ShieldCheck },
-  { to: '/profile/settings', label: 'Personal Settings', icon: Settings },
-  { to: '/profile/feedback', label: 'Report & Feedback', icon: MessageSquare },
-  { to: '/profile/support', label: 'Help & Support', icon: HelpCircle },
+  { to: '/settings/security', label: 'Privacy & Security', icon: ShieldCheck },
+  { to: '/settings/settings', label: 'Personal Settings', icon: Settings },
+  { to: '/settings/feedback', label: 'Report & Feedback', icon: MessageSquare },
+  { to: '/settings/support', label: 'Help & Support', icon: HelpCircle },
 ]
 
 const navItems = computed(() =>
@@ -54,12 +55,15 @@ const navItems = computed(() =>
 <template>
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 md:grid-cols-4 gap-6">
     <aside class="md:col-span-1 rounded-2xl border border-border bg-card p-4 space-y-4 h-fit">
-      <div class="pb-3 border-b border-border space-y-1">
-        <p class="text-sm font-bold text-foreground">{{ user?.name }}</p>
-        <p class="text-xs text-muted-foreground truncate">{{ user?.email }}</p>
-        <span class="inline-block px-2 py-0.5 text-[10px] font-bold uppercase rounded-full bg-secondary text-secondary-foreground">
-          {{ role }} Account
-        </span>
+      <div class="pb-3 border-b border-border flex items-center gap-3">
+        <UserAvatar :src="user?.avatarUrl" :name="user?.name" size="lg" variant="matcha" />
+        <div class="min-w-0 space-y-1">
+          <p class="text-sm font-bold text-foreground truncate">{{ user?.name }}</p>
+          <p class="text-xs text-muted-foreground truncate">{{ user?.email }}</p>
+          <span class="inline-block px-2 py-0.5 text-[10px] font-bold uppercase rounded-full bg-secondary text-secondary-foreground">
+            {{ role }} Account
+          </span>
+        </div>
       </div>
 
       <nav class="space-y-1">

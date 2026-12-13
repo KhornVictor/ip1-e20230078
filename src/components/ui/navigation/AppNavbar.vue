@@ -1,31 +1,112 @@
 <script setup lang="ts">
-import { Bell, ChefHat, LogOut, Search, Settings, Shield, User, Menu } from 'lucide-vue-next'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import UserAvatar from '@/components/ui/avatar/UserAvatar.vue'
+import { ChevronLeft, Bell, ChefHat, Menu, Search, Shield } from 'lucide-vue-next'
 import type { ViewerRole } from '@/api/types'
 import AppButton from '../button/AppButton.vue'
 import ButtonIcon from '../button/ButtonIcon.vue'
+import ButtonImage from '../button/ButtonImage.vue'
+import ProfileMenuCard from '../card/ProfileMenuCard.vue'
 
 interface Props {
   searchQuery: string
   activePath: string
   role: ViewerRole
+  userId?: string
   userName?: string
+  userEmail?: string
+  userAvatar?: string | null
   unreadCount?: number
   hidden?: boolean
   sidebarExpanded?: boolean
 }
 
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   hidden: false,
   sidebarExpanded: false,
 })
 
-defineEmits<{
+const emit = defineEmits<{
   (e: 'update:searchQuery', value: string): void
   (e: 'navigate', path: string): void
   (e: 'searchSubmit'): void
   (e: 'logout'): void
   (e: 'toggleSidebar'): void
 }>()
+
+const isProfileMenuOpen = ref(false)
+const profileMenuRef = ref<HTMLElement | null>(null)
+const isDark = ref(false)
+
+const isProfileActive = computed(
+  () => props.activePath.startsWith('/settings') && props.activePath !== '/settings/settings',
+)
+
+function syncThemeState() {
+  if (typeof document !== 'undefined') {
+    isDark.value = document.documentElement.classList.contains('dark')
+  }
+}
+
+function toggleProfileMenu() {
+  isProfileMenuOpen.value = !isProfileMenuOpen.value
+  if (isProfileMenuOpen.value) {
+    syncThemeState()
+  }
+}
+
+function navigateFromMenu(path: string) {
+  isProfileMenuOpen.value = false
+  emit('navigate', path)
+}
+
+function handleMenuLogout() {
+  isProfileMenuOpen.value = false
+  emit('logout')
+}
+
+function toggleTheme() {
+  isDark.value = !isDark.value
+  if (typeof document !== 'undefined') {
+    document.documentElement.classList.toggle('dark', isDark.value)
+  }
+}
+
+function handleDocumentClick(event: MouseEvent) {
+  if (!isProfileMenuOpen.value) return
+  const target = event.target as Node | null
+  if (target && profileMenuRef.value && !profileMenuRef.value.contains(target)) {
+    isProfileMenuOpen.value = false
+  }
+}
+
+function handleDocumentKeydown(event: KeyboardEvent) {
+  if (event.key === 'Escape' && isProfileMenuOpen.value) {
+    isProfileMenuOpen.value = false
+  }
+}
+
+watch(
+  () => props.activePath,
+  () => {
+    isProfileMenuOpen.value = false
+  },
+)
+
+onMounted(() => {
+  syncThemeState()
+  if (typeof document !== 'undefined') {
+    document.addEventListener('click', handleDocumentClick)
+    document.addEventListener('keydown', handleDocumentKeydown)
+  }
+})
+
+onBeforeUnmount(() => {
+  if (typeof document !== 'undefined') {
+    document.removeEventListener('click', handleDocumentClick)
+    document.removeEventListener('keydown', handleDocumentKeydown)
+  }
+})
 
 function navTabClass(isActive: boolean): string {
   return isActive
@@ -68,9 +149,19 @@ function iconActionClass(isActive = false): string {
         <button
           type="button"
           @click="$emit('navigate', '/explore')"
-          class="flex items-center gap-2 text-primary-foreground hover:text-primary-foreground/80 transition-colors cursor-pointer shrink-0"
+          class="group flex items-center text-primary-foreground hover:text-primary-foreground/80 transition-colors cursor-pointer shrink-0"
         >
           <!-- <Home class="w-5 h-5 text-primary" /> -->
+          <Transition name="back-chevron">
+            <span
+              v-if="activePath !== '/explore'"
+              class="inline-flex items-center justify-center w-5 mr-1.5 overflow-hidden shrink-0"
+            >
+              <ChevronLeft
+                class="w-5 h-5 transition-transform duration-200 ease-out group-hover:-translate-x-0.5"
+              />
+            </span>
+          </Transition>
           <span class="text-lg sm:text-xl font-secondary tracking-wide">CookShare</span>
         </button>
       </div>
@@ -178,36 +269,79 @@ function iconActionClass(isActive = false): string {
             </span>
           </ButtonIcon>
 
-          <ButtonIcon
-            size="sm"
-            :label="userName ? `${userName} Profile` : 'Profile'"
-            :active="activePath.startsWith('/profile')"
-            :class="iconActionClass(activePath.startsWith('/profile'))"
-            @click="$emit('navigate', '/profile/info')"
-          >
-            <User class="w-4 h-4" />
-          </ButtonIcon>
+          <div ref="profileMenuRef" class="relative flex justify-center items-center border-2 border-white rounded-full">
+            <ButtonImage
+              size="sm"
+              shape="circle"
+              :label="userName ? `${userName} Profile` : 'Profile'"
+              :active="isProfileMenuOpen || isProfileActive"
+              aria-haspopup="menu"
+              :aria-expanded="isProfileMenuOpen"
+              :class="[
+                iconActionClass(isProfileMenuOpen || isProfileActive),
+                isProfileMenuOpen || isProfileActive
+                  ? 'ring-2! ring-primary-foreground! ring-offset-0!'
+                  : 'ring-1! ring-primary-foreground/25! hover:ring-primary-foreground/60!',
+              ]"
+              @click="toggleProfileMenu"
+            >
+              <UserAvatar
+                :src="userAvatar"
+                :name="userName"
+                size="full"
+                :variant="isProfileMenuOpen || isProfileActive ? 'default' : 'matcha'"
+              />
+            </ButtonImage>
 
-          <ButtonIcon
-            size="sm"
-            label="Settings"
-            :active="activePath === '/profile/settings'"
-            :class="iconActionClass(activePath === '/profile/settings')"
-            @click="$emit('navigate', '/profile/settings')"
-          >
-            <Settings class="w-4 h-4" />
-          </ButtonIcon>
-
-          <ButtonIcon
-            size="sm"
-            label="Sign out"
-            class="bg-primary-foreground/10! text-primary-foreground! hover:bg-destructive! hover:text-destructive-foreground!"
-            @click="$emit('logout')"
-          >
-            <LogOut class="w-4 h-4" />
-          </ButtonIcon>
+            <ProfileMenuCard
+              :visible="isProfileMenuOpen"
+              :active-path="activePath"
+              :role="role"
+              :user-id="userId"
+              :user-name="userName"
+              :user-email="userEmail"
+              :user-avatar="userAvatar"
+              :is-dark="isDark"
+              @navigate="navigateFromMenu"
+              @toggle-theme="toggleTheme"
+              @logout="handleMenuLogout"
+            />
+          </div>
         </template>
       </div>
     </div>
   </header>
 </template>
+
+<style scoped>
+.back-chevron-enter-active {
+  transition:
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin-right 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease-out,
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.back-chevron-leave-active {
+  transition:
+    width 180ms ease-in,
+    margin-right 180ms ease-in,
+    opacity 140ms ease-in,
+    transform 180ms ease-in;
+}
+
+.back-chevron-enter-from,
+.back-chevron-leave-to {
+  width: 0;
+  margin-right: 0;
+  opacity: 0;
+  transform: translateX(-6px) scale(0.75);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .back-chevron-enter-active,
+  .back-chevron-leave-active {
+    transition: none !important;
+  }
+}
+</style>

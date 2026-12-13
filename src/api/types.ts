@@ -36,6 +36,8 @@ export interface UserSummary {
   id: string
   name: string
   role: UserRole
+  avatarFileId?: string | null
+  avatarUrl?: string | null
 }
 
 export interface AuthUser {
@@ -43,8 +45,27 @@ export interface AuthUser {
   email: string
   name: string
   role: UserRole
+  avatarFileId?: string | null
+  avatarUrl?: string | null
   createdAt?: string
   updatedAt?: string
+}
+
+export interface UploadedFileResult {
+  id: string
+  filename: string
+  originalName: string
+  category: 'users' | 'foods'
+  mimetype: string
+  size: number
+  url: string
+  uploadedById?: string | null
+  createdAt?: string
+}
+
+export interface UserAvatarUploadResult {
+  file: UploadedFileResult
+  user: AuthUser
 }
 
 export interface Category {
@@ -103,20 +124,23 @@ export interface PaginatedData<T> {
 
 export interface ReviewItem {
   id: string
-  rating: number
+  rating: number | null
   comment: string | null
   userId: string
   recipeId: string
+  parentId?: string | null
   createdAt: string
   updatedAt: string
   reviewer?: UserSummary | null
   user?: UserSummary | null
+  replies?: ReviewItem[]
 }
 
 export interface RecipeReviewsPayload {
   recipeId: string
   averageRating: number
   reviewCount?: number
+  commentCount?: number
   totalReviews?: number
   items?: ReviewItem[]
   reviews?: ReviewItem[]
@@ -126,6 +150,8 @@ export interface ChefProfile {
   id: string
   name: string
   role: UserRole
+  avatarFileId?: string | null
+  avatarUrl?: string | null
   recipeCount: number
   followerCount: number
   followingCount: number
@@ -136,6 +162,8 @@ export interface FollowEntry {
   id?: string
   name?: string
   role?: UserRole
+  avatarFileId?: string | null
+  avatarUrl?: string | null
   followedAt?: string
   followerId?: string
   followingId?: string
@@ -149,6 +177,8 @@ export interface AdminUserRecord {
   email: string
   name: string
   role: UserRole
+  avatarFileId?: string | null
+  avatarUrl?: string | null
   createdAt: string
   updatedAt: string
 }

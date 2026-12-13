@@ -49,10 +49,7 @@ const loadingMore = ref(false)
 const loadMoreError = ref<string | null>(null)
 const showFilterDrawer = ref(false)
 const pageRootRef = ref<HTMLElement | null>(null)
-const injectedScrollContainer = inject<Ref<HTMLElement | null> | null>(
-  'shellScrollContainer',
-  null,
-)
+const injectedScrollContainer = inject<Ref<HTMLElement | null> | null>('shellScrollContainer', null)
 const gridSectionRef = ref<HTMLElement | null>(null)
 const sentinelRef = ref<HTMLElement | null>(null)
 const recipes = ref<CleanRecipeView[]>([])
@@ -149,11 +146,7 @@ function setupSentinelObserver(): void {
   sentinelObserver?.disconnect()
   sentinelObserver = null
   const scrollRoot = getScrollContainerElement()
-  if (
-    typeof IntersectionObserver === 'undefined' ||
-    !sentinelRef.value ||
-    !scrollRoot
-  ) {
+  if (typeof IntersectionObserver === 'undefined' || !sentinelRef.value || !scrollRoot) {
     return
   }
   sentinelObserver = new IntersectionObserver(
@@ -355,7 +348,6 @@ function syncScrollListener(): void {
     attachedScrollEl.addEventListener('scroll', handleFeedScroll, { passive: true })
   }
 }
-
 
 watch(
   () => route.query.q,
@@ -657,9 +649,7 @@ function formatRecipeRating(recipe: CleanRecipeView): string {
           <p class="text-sm font-medium text-muted-foreground">
             {{ initialError }}
           </p>
-          <AppButton size="sm" variant="outline" @click="loadInitialFeed(true)">
-            Retry
-          </AppButton>
+          <AppButton size="sm" variant="outline" @click="loadInitialFeed(true)"> Retry </AppButton>
         </div>
 
         <div
@@ -686,6 +676,7 @@ function formatRecipeRating(recipe: CleanRecipeView): string {
             :key="rec.id"
             :style="cardStaggerStyle(index)"
             :recipe="rec"
+            :is-show-author-avatar="role !== 'PUBLIC'"
             :author-name="rec.author?.name ?? 'Chef'"
             :category-name="rec.category?.name ?? 'General'"
             :rating="formatRecipeRating(rec)"
@@ -736,6 +727,12 @@ function formatRecipeRating(recipe: CleanRecipeView): string {
           </div>
         </div>
       </section>
+
+      <div v-if="role === 'PUBLIC' && recipes.length > 0" class="px-4 sm:px-6 pb-8">
+        <p class="text-sm text-muted-foreground text-center">
+          Sign in to see more, save recipes and create your own!
+        </p>
+      </div>
 
       <div v-if="role === 'PUBLIC'">
         <AppFooter

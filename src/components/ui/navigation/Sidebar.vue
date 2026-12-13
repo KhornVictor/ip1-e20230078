@@ -30,9 +30,13 @@ const props = withDefaults(
     activePath: string
     role: ViewerRole
     expanded?: boolean
+    userName?: string | null
+    userAvatar?: string | null
   }>(),
   {
     expanded: false,
+    userName: '',
+    userAvatar: null,
   },
 )
 defineEmits<{ (e: 'navigate', path: string): void }>()

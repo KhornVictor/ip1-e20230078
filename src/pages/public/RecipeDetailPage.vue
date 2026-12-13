@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Clock, Layers, Star, Utensils } from 'lucide-vue-next'
+import { Clock, Layers, Loader2, RotateCcw, Star, Utensils } from 'lucide-vue-next'
 import type { Category, CleanRecipeView, CreateRecipePayload, ReviewItem, Tag } from '@/api/types'
 import RecipeDetail, { type RecipeDetailReview } from '@/components/ui/recipe/RecipeDetail.vue'
 import RecipeFormModal from '@/components/ui/recipe/RecipeFormModal.vue'
@@ -20,15 +20,40 @@ const loading = ref(true)
 const recipe = ref<CleanRecipeView | null>(null)
 const reviews = ref<ReviewItem[]>([])
 const averageRating = ref(0)
+const reviewCount = ref(0)
+const commentCount = ref(0)
 const isFollowing = ref(false)
 const categories = ref<Category[]>([])
 const tags = ref<Tag[]>([])
+const RELATED_PAGE_SIZE = 12
+const RELATED_LOAD_MORE_SKELETON_COUNT = 2
+const RELATED_PREFETCH_OFFSET_PX = 140
+
 const relatedRecipes = ref<CleanRecipeView[]>([])
+const relatedPage = ref(1)
+const relatedHasMore = ref(false)
+const loadingRelated = ref(false)
+const loadingMoreRelated = ref(false)
+const loadRelatedError = ref(false)
+const loadMoreRelatedError = ref(false)
+const loadedRelatedKey = ref('')
+const failedRelatedImages = ref<Record<string, boolean>>({})
+const relatedScrollRef = ref<HTMLElement | null>(null)
+const relatedSentinelRef = ref<HTMLElement | null>(null)
 const showEditModal = ref(false)
 const savingEdit = ref(false)
 const actionPending = ref(false)
 let detailRequestGeneration = 0
+let relatedRequestGeneration = 0
+let relatedObserver: IntersectionObserver | null = null
+let isUnmounted = false;
 
+const styleOfTheDestail = computed(() => {
+  if (role.value === 'PUBLIC') {
+    return 'lg:col-span-4'
+  }
+  return 'lg:col-span-3'
+})
 const recipeId = computed(() => String(route.params.id ?? ''))
 const isPublic = computed(() => role.value === 'PUBLIC')
 const canFollowAuthor = computed(() =>
@@ -40,15 +65,54 @@ const canEditOrDelete = computed(() => {
   return role.value === 'MEMBER' && recipe.value.authorId === user.value.id
 })
 
-const mappedReviews = computed<RecipeDetailReview[]>(() =>
-  (reviews.value ?? []).map((r) => ({
+function mapReviewNode(r: ReviewItem): RecipeDetailReview {
+  return {
     id: r.id,
-    rating: r.rating,
+    userId: r.userId ?? r.reviewer?.id ?? r.user?.id,
+    parentId: r.parentId ?? null,
+    rating: typeof r.rating === 'number' ? r.rating : null,
     comment: r.comment,
     reviewerName: r.reviewer?.name ?? r.user?.name ?? 'Community Cook',
+    reviewerAvatar: r.reviewer?.avatarUrl ?? r.user?.avatarUrl ?? null,
     createdAt: r.createdAt,
-  })),
-)
+    replies: (r.replies ?? []).map(mapReviewNode),
+  }
+}
+
+function countTreeNodes(items: RecipeDetailReview[]): number {
+  let total = 0
+  for (const item of items) {
+    total += 1
+    if (item.replies?.length) {
+      total += countTreeNodes(item.replies)
+    }
+  }
+  return total
+}
+
+const mappedReviews = computed<RecipeDetailReview[]>(() => {
+  const raw = reviews.value ?? []
+  const hasPreNestedReplies = raw.some((item) => (item.replies?.length ?? 0) > 0)
+  if (hasPreNestedReplies || !raw.some((item) => item.parentId)) {
+    return raw.map(mapReviewNode)
+  }
+
+  // Fallback for flat parentId arrays without pre-nested replies
+  const nodeMap = new Map<string, RecipeDetailReview>()
+  for (const item of raw) {
+    nodeMap.set(item.id, { ...mapReviewNode(item), replies: [] })
+  }
+  const roots: RecipeDetailReview[] = []
+  for (const item of raw) {
+    const node = nodeMap.get(item.id)!
+    if (node.parentId && node.parentId !== node.id && nodeMap.has(node.parentId)) {
+      nodeMap.get(node.parentId)!.replies!.push(node)
+    } else {
+      roots.push(node)
+    }
+  }
+  return roots
+})
 
 function formatCompactRating(item: CleanRecipeView): string {
   if (!item.reviewCount || item.reviewCount <= 0) return 'New'
@@ -56,16 +120,257 @@ function formatCompactRating(item: CleanRecipeView): string {
   return Number.isFinite(numeric) ? numeric.toFixed(1) : 'New'
 }
 
+function mergeUniqueRecipes(
+  existing: CleanRecipeView[],
+  incoming: CleanRecipeView[],
+): CleanRecipeView[] {
+  const seen = new Set(existing.map((item) => item.id))
+  const merged = [...existing]
+  for (const item of incoming) {
+    if (!seen.has(item.id)) {
+      seen.add(item.id)
+      merged.push(item)
+    }
+  }
+  return merged
+}
+
+function markRelatedImageFailed(id: string) {
+  failedRelatedImages.value = { ...failedRelatedImages.value, [id]: true }
+}
+
+function resetRelatedState() {
+  relatedRequestGeneration += 1
+  relatedRecipes.value = []
+  relatedPage.value = 1
+  relatedHasMore.value = false
+  loadingRelated.value = false
+  loadingMoreRelated.value = false
+  loadRelatedError.value = false
+  loadMoreRelatedError.value = false
+  failedRelatedImages.value = {}
+  if (relatedScrollRef.value) {
+    relatedScrollRef.value.scrollTop = 0
+  }
+}
+
+async function fetchInitialRelatedRecipes(
+  currentRecipeId: string,
+  viewerRole: typeof role.value,
+  force: boolean,
+) {
+  const targetKey = `${currentRecipeId}:${viewerRole}`
+  const requestGen = ++relatedRequestGeneration
+  loadingRelated.value = true
+  loadRelatedError.value = false
+  loadMoreRelatedError.value = false
+
+  try {
+    const catalogResult = await recipeRequests.listExplore(
+      {
+        page: 1,
+        limit: RELATED_PAGE_SIZE,
+        sort: 'latest',
+      },
+      viewerRole,
+      force,
+    )
+    if (
+      isUnmounted ||
+      requestGen !== relatedRequestGeneration ||
+      `${recipeId.value}:${role.value}` !== targetKey
+    ) {
+      return
+    }
+    const incoming = catalogResult.items.filter((candidate) => candidate.id !== currentRecipeId)
+    relatedRecipes.value = mergeUniqueRecipes([], incoming)
+    relatedPage.value = 1
+    relatedHasMore.value = Boolean(catalogResult.meta?.hasNext)
+    loadedRelatedKey.value = targetKey
+  } catch {
+    if (
+      isUnmounted ||
+      requestGen !== relatedRequestGeneration ||
+      `${recipeId.value}:${role.value}` !== targetKey
+    ) {
+      return
+    }
+    relatedRecipes.value = []
+    relatedHasMore.value = false
+    loadRelatedError.value = true
+  } finally {
+    if (requestGen === relatedRequestGeneration) {
+      loadingRelated.value = false
+    }
+  }
+}
+
+async function loadNextRelatedPage() {
+  if (
+    loading.value ||
+    loadingRelated.value ||
+    loadingMoreRelated.value ||
+    !relatedHasMore.value ||
+    !recipe.value
+  ) {
+    return
+  }
+
+  const currentId = recipeId.value
+  const viewerRole = role.value
+  const targetKey = `${currentId}:${viewerRole}`
+  const requestGen = relatedRequestGeneration
+  const nextPage = relatedPage.value + 1
+
+  loadingMoreRelated.value = true
+  loadMoreRelatedError.value = false
+
+  try {
+    const result = await recipeRequests.listExplore(
+      {
+        page: nextPage,
+        limit: RELATED_PAGE_SIZE,
+        sort: 'latest',
+      },
+      viewerRole,
+    )
+    if (
+      isUnmounted ||
+      requestGen !== relatedRequestGeneration ||
+      `${recipeId.value}:${role.value}` !== targetKey
+    ) {
+      return
+    }
+    const incoming = result.items.filter((candidate) => candidate.id !== currentId)
+    relatedRecipes.value = mergeUniqueRecipes(relatedRecipes.value, incoming)
+    relatedPage.value = nextPage
+    relatedHasMore.value = Boolean(result.meta?.hasNext)
+    if (relatedHasMore.value) {
+      await nextTick()
+      maybePrefetchRelatedIfSentinelVisible()
+    }
+  } catch {
+    if (
+      isUnmounted ||
+      requestGen !== relatedRequestGeneration ||
+      `${recipeId.value}:${role.value}` !== targetKey
+    ) {
+      return
+    }
+    loadMoreRelatedError.value = true
+  } finally {
+    if (requestGen === relatedRequestGeneration) {
+      loadingMoreRelated.value = false
+    }
+  }
+}
+
+function retryInitialRelated() {
+  if (!recipeId.value) return
+  void fetchInitialRelatedRecipes(recipeId.value, role.value, true).then(() => {
+    void nextTick().then(() => {
+      setupRelatedSentinelObserver()
+      maybePrefetchRelatedIfSentinelVisible()
+    })
+  })
+}
+
+function teardownRelatedObserver() {
+  if (relatedObserver) {
+    relatedObserver.disconnect()
+    relatedObserver = null
+  }
+}
+
+function maybePrefetchRelatedIfSentinelVisible() {
+  if (
+    loading.value ||
+    loadingRelated.value ||
+    loadingMoreRelated.value ||
+    loadMoreRelatedError.value ||
+    !relatedHasMore.value
+  ) {
+    return
+  }
+  const container = relatedScrollRef.value
+  const sentinel = relatedSentinelRef.value
+  if (!container || !sentinel || container.clientHeight <= 0) return
+
+  const containerRect = container.getBoundingClientRect()
+  const sentinelRect = sentinel.getBoundingClientRect()
+  if (sentinelRect.top <= containerRect.bottom + RELATED_PREFETCH_OFFSET_PX) {
+    void loadNextRelatedPage()
+  }
+}
+
+function handleRelatedScroll() {
+  if (
+    loading.value ||
+    loadingRelated.value ||
+    loadingMoreRelated.value ||
+    loadMoreRelatedError.value ||
+    !relatedHasMore.value
+  ) {
+    return
+  }
+  const container = relatedScrollRef.value
+  if (!container || container.clientHeight <= 0) return
+
+  const distanceFromBottom =
+    container.scrollHeight - (container.scrollTop + container.clientHeight)
+  if (distanceFromBottom <= RELATED_PREFETCH_OFFSET_PX) {
+    void loadNextRelatedPage()
+  }
+}
+
+function setupRelatedSentinelObserver() {
+  teardownRelatedObserver()
+  if (
+    typeof IntersectionObserver === 'undefined' ||
+    !relatedHasMore.value ||
+    !relatedSentinelRef.value ||
+    !relatedScrollRef.value
+  ) {
+    return
+  }
+  relatedObserver = new IntersectionObserver(
+    (entries) => {
+      if (
+        entries.some((entry) => entry.isIntersecting) &&
+        !loadingMoreRelated.value &&
+        !loadMoreRelatedError.value &&
+        relatedHasMore.value
+      ) {
+        void loadNextRelatedPage()
+      }
+    },
+    {
+      root: relatedScrollRef.value,
+      rootMargin: `0px 0px ${RELATED_PREFETCH_OFFSET_PX}px 0px`,
+      threshold: 0.01,
+    },
+  )
+  relatedObserver.observe(relatedSentinelRef.value)
+}
+
 async function loadDetail(force = false, silent = false) {
   if (!recipeId.value) return
+  const currentRecipeId = recipeId.value
+  const currentRole = role.value
+  const targetRelatedKey = `${currentRecipeId}:${currentRole}`
+  const shouldLoadRelated = !silent || loadedRelatedKey.value !== targetRelatedKey
+
   detailRequestGeneration += 1
   const currentRequestId = detailRequestGeneration
   if (!silent) {
     loading.value = true
   }
+  if (shouldLoadRelated) {
+    resetRelatedState()
+  }
   try {
     const [detailResult, taxonomy] = await Promise.all([
-      recipeRequests.getDetail(recipeId.value, role.value, force),
+      recipeRequests.getDetail(currentRecipeId, currentRole, force),
       recipeRequests.listTaxonomy().catch(() => null),
     ])
     if (currentRequestId !== detailRequestGeneration) return
@@ -84,27 +389,23 @@ async function loadDetail(force = false, silent = false) {
           ? reviewsPayload.reviews
           : []
       averageRating.value = reviewsPayload.averageRating ?? item.averageRating
+      reviewCount.value = reviewsPayload.reviewCount ?? item.reviewCount
+      commentCount.value =
+        reviewsPayload.commentCount ?? countTreeNodes(mappedReviews.value)
     } else {
       reviews.value = []
       averageRating.value = item.averageRating
+      reviewCount.value = item.reviewCount
+      commentCount.value = 0
     }
 
-    const [chefData, catalogResult] = await Promise.all([
+    const [chefData] = await Promise.all([
       user.value && item.authorId !== user.value.id
         ? recipeRequests.getChefWorkspace(item.authorId, force).catch(() => null)
         : Promise.resolve(null),
-      recipeRequests
-        .listExplore(
-          {
-            page: 1,
-            limit: 6,
-            categoryId: item.categoryId || undefined,
-            sort: 'latest',
-          },
-          role.value,
-          force,
-        )
-        .catch(() => null),
+      shouldLoadRelated
+        ? fetchInitialRelatedRecipes(item.id, currentRole, force)
+        : Promise.resolve(),
     ])
     if (currentRequestId !== detailRequestGeneration) return
 
@@ -112,9 +413,6 @@ async function loadDetail(force = false, silent = false) {
       user.value &&
         chefData?.followers.some((f) => (f.followerId ?? f.id) === user.value?.id),
     )
-    relatedRecipes.value = (catalogResult?.items ?? [])
-      .filter((candidate) => candidate.id !== item.id)
-      .slice(0, 5)
   } catch (error) {
     if (currentRequestId !== detailRequestGeneration) return
     if (!silent) {
@@ -136,8 +434,22 @@ watch(
   },
 )
 
+watch(
+  [relatedSentinelRef, relatedScrollRef, relatedHasMore, loading],
+  () => {
+    setupRelatedSentinelObserver()
+    maybePrefetchRelatedIfSentinelVisible()
+  },
+  { flush: 'post' },
+)
+
 onMounted(() => {
   void loadDetail()
+})
+
+onBeforeUnmount(() => {
+  isUnmounted = true
+  teardownRelatedObserver()
 })
 
 async function handleToggleSave() {
@@ -187,12 +499,20 @@ async function handleToggleFollow() {
   }
 }
 
-async function handleSubmitReview(payload: { rating: number; comment: string }) {
+async function handleSubmitReview(payload: {
+  rating: number | null
+  comment: string
+  parentId?: string | null
+}) {
   if (!recipe.value || actionPending.value) return
   actionPending.value = true
   try {
-    await recipeRequests.submitReview(recipe.value.id, payload)
-    notifySuccess('Review posted to database.')
+    await recipeRequests.submitReview(recipe.value.id, {
+      rating: payload.parentId ? null : payload.rating,
+      comment: payload.comment,
+      parentId: payload.parentId ?? null,
+    })
+    notifySuccess(payload.parentId ? 'Reply posted.' : 'Comment posted to database.')
     await loadDetail(true, true)
   } catch (error) {
     notifyClientError(extractApiErrorMessage(error))
@@ -231,11 +551,16 @@ async function handleToggleHide() {
 }
 
 async function handleDeleteReview(reviewId: string) {
-  if (!recipe.value || role.value !== 'ADMIN' || actionPending.value) return
+  if (!recipe.value || isPublic.value || actionPending.value) return
   actionPending.value = true
   try {
-    await adminRequests.deleteReview(reviewId, recipe.value.id)
-    notifyInfo('Review deleted by Admin.')
+    if (role.value === 'ADMIN') {
+      await adminRequests.deleteReview(reviewId, recipe.value.id)
+      notifyInfo('Comment deleted by Admin.')
+    } else {
+      await recipeRequests.deleteOwnReview(recipe.value.id, reviewId)
+      notifySuccess('Comment deleted.')
+    }
     await loadDetail(true, true)
   } catch (error) {
     notifyClientError(extractApiErrorMessage(error))
@@ -283,8 +608,9 @@ async function handleDeleteRecipe() {
   }
 }
 
-function sidebarDelayStyle(index: number): Record<string, string> {
-  return { '--card-delay': `${140 + Math.min(index, 8) * 55}ms` }
+function cardStaggerStyle(index: number): Record<string, string> {
+  const step = Math.min(index % RELATED_PAGE_SIZE, 9)
+  return { '--card-enter-delay': `${step * 35}ms` }
 }
 </script>
 
@@ -340,18 +666,22 @@ function sidebarDelayStyle(index: number): Record<string, string> {
 
     <div
       v-else
-      class="mx-auto grid grid-cols-1 lg:grid-cols-4 gap-6 pb-6 items-start"
+      :class="['mx-auto grid gap-6 items-start', styleOfTheDestail]"
     >
       <RecipeDetail
         :key="recipe.id"
         class="lg:col-span-3 min-w-0"
         :recipe="recipe"
         :author-name="recipe.author?.name ?? 'Chef'"
+        :author-avatar="recipe.author?.avatarUrl ?? null"
         :category-name="recipe.category?.name ?? 'General'"
         :ingredients="recipe.ingredients"
         :steps="recipe.steps"
         :reviews="mappedReviews"
         :average-rating="averageRating"
+        :review-count="reviewCount"
+        :comment-count="commentCount"
+        :current-user-id="user?.id ?? null"
         :favorite-count="recipe.favoriteCount"
         :is-saved="recipe.isFavorited"
         :is-following="isFollowing"
@@ -372,7 +702,7 @@ function sidebarDelayStyle(index: number): Record<string, string> {
         @submit-report="handleSubmitReport"
       />
 
-      <aside class="lg:col-span-1 lg:sticky lg:top-12 space-y-5 min-w-0">
+      <aside v-if="!isPublic"  class="lg:col-span-1 lg:sticky lg:top-12 space-y-5 min-w-0">
         <!-- Quick Overview Card -->
 
         <!-- More Recipes Sidebar -->
@@ -391,45 +721,165 @@ function sidebarDelayStyle(index: number): Record<string, string> {
             </button>
           </div>
 
-          <div v-if="relatedRecipes.length === 0" class="py-6 text-center text-xs text-muted-foreground">
-            Explore more community dishes on the main feed.
+          <div
+            v-if="loadingRelated && relatedRecipes.length === 0"
+            role="status"
+            aria-busy="true"
+            aria-label="Loading more recipes"
+            class="space-y-2.5"
+          >
+            <div
+              v-for="n in 4"
+              :key="`init-skel-${n}`"
+              class="flex items-center gap-3 p-2 rounded-xl border border-border/60 bg-card/70 animate-pulse"
+            >
+              <div class="w-20 aspect-16/10 rounded-lg bg-muted shrink-0" />
+              <div class="flex-1 min-w-0 space-y-1.5">
+                <div class="h-3 w-4/5 rounded bg-muted" />
+                <div class="h-2.5 w-3/5 rounded bg-muted/80" />
+                <div class="h-2.5 w-1/2 rounded bg-muted/70" />
+              </div>
+            </div>
           </div>
 
-          <div v-else class="space-y-2.5">
+          <div
+            v-else-if="loadRelatedError && relatedRecipes.length === 0"
+            class="rounded-xl border border-border bg-card p-5 text-center space-y-2.5"
+          >
+            <p class="text-xs text-muted-foreground">Could not load more recipes.</p>
             <button
-              v-for="(item, idx) in relatedRecipes"
-              :key="item.id"
-              :style="sidebarDelayStyle(idx)"
               type="button"
-              @click="router.push(`/recipes/${item.id}`)"
-              class="sidebar-card-reveal w-full flex items-center gap-3 p-2 rounded-xl border border-transparent bg-background/60 hover:bg-muted/60 hover:border-primary/45 hover:-translate-y-0.5 hover:shadow-xs active:scale-[0.99] text-left transition-all duration-250 ease-out group cursor-pointer"
+              @click="retryInitialRelated"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-background hover:bg-muted text-foreground text-xs font-medium cursor-pointer transition-colors"
             >
-              <div class="w-20 aspect-16/10 rounded-lg bg-muted overflow-hidden shrink-0 flex items-center justify-center">
-                <img
-                  v-if="item.imageUrl?.trim()"
-                  :src="item.imageUrl.trim()"
-                  :alt="item.title"
-                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                />
-                <Utensils v-else class="w-4 h-4 text-muted-foreground/60" />
-              </div>
-              <div class="min-w-0 flex-1 space-y-1">
-                <p class="text-xs font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-1">
-                  {{ item.title }}
-                </p>
-                <div class="flex items-center gap-2 text-[11px] text-muted-foreground">
-                  <span class="inline-flex items-center gap-1">
-                    <Clock class="w-3 h-3" />
-                    {{ item.cookingTimeMinutes ?? 0 }}m
-                  </span>
-                  <span>·</span>
-                  <span class="inline-flex items-center gap-0.5 text-foreground font-medium">
-                    <Star class="w-3 h-3 text-amber-500 fill-amber-500" />
-                    {{ formatCompactRating(item) }}
-                  </span>
+              <RotateCcw class="w-3 h-3 text-primary" />
+              <span>Retry</span>
+            </button>
+          </div>
+
+          <div
+            v-else-if="relatedRecipes.length === 0"
+            class="rounded-xl border border-border bg-card/60 py-6 px-4 text-center space-y-2"
+          >
+            <p class="text-xs text-muted-foreground">
+              Explore more community dishes on the main feed.
+            </p>
+            <button
+              type="button"
+              @click="router.push('/explore')"
+              class="text-xs font-semibold text-primary hover:underline cursor-pointer"
+            >
+              Browse Explore
+            </button>
+          </div>
+
+          <div
+            v-else
+            ref="relatedScrollRef"
+            @scroll="handleRelatedScroll"
+            class="overflow-y-auto thin-scrollbar max-h-[calc(100vh-12rem)] px-1 pt-1 pb-2 space-y-2.5"
+          >
+            <TransitionGroup name="recipe-grid" tag="div" appear class="space-y-2.5">
+              <button
+                v-for="(item, idx) in relatedRecipes"
+                :key="item.id"
+                :style="cardStaggerStyle(idx)"
+                type="button"
+                @click="router.push(`/recipes/${item.id}`)"
+                class="w-full flex items-center gap-3 p-2 rounded-xl border border-transparent bg-background/60 hover:bg-primary hover:border-primary hover:-translate-y-0.5 hover:shadow-md active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary text-left transition-all duration-200 ease-out group cursor-pointer motion-reduce:transform-none"
+              >
+                <div class="w-20 aspect-16/10 rounded-lg bg-muted overflow-hidden shrink-0 flex items-center justify-center ring-1 ring-border/50 group-hover:ring-primary-foreground/30 transition-all">
+                  <img
+                    v-if="item.imageUrl?.trim() && !failedRelatedImages[item.id]"
+                    :src="item.imageUrl.trim()"
+                    :alt="item.title"
+                    @error="markRelatedImageFailed(item.id)"
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <Utensils
+                    v-else
+                    class="w-4 h-4 text-muted-foreground/60 group-hover:text-primary-foreground/80 transition-colors"
+                  />
+                </div>
+                <div class="min-w-0 flex-1 space-y-1">
+                  <p class="text-xs font-semibold text-foreground group-hover:text-primary-foreground transition-colors line-clamp-1">
+                    {{ item.title?.trim() || 'Untitled Recipe' }}
+                  </p>
+                  <p
+                    v-if="item.category?.name || item.author?.name"
+                    class="text-[11px] text-muted-foreground group-hover:text-primary-foreground/80 transition-colors line-clamp-1"
+                  >
+                    {{ item.category?.name ?? 'Recipe'
+                    }}<template v-if="item.author?.name"> · {{ item.author.name }}</template>
+                  </p>
+                  <div class="flex items-center gap-2 text-[11px] text-muted-foreground group-hover:text-primary-foreground/85 transition-colors">
+                    <span class="inline-flex items-center gap-1">
+                      <Clock class="w-3 h-3" />
+                      {{ item.cookingTimeMinutes ?? 0 }}m
+                    </span>
+                    <span>·</span>
+                    <span class="inline-flex items-center gap-0.5 text-foreground group-hover:text-primary-foreground font-medium transition-colors">
+                      <Star class="w-3 h-3 text-amber-500 fill-amber-500 group-hover:text-amber-300 group-hover:fill-amber-300 transition-colors" />
+                      {{ formatCompactRating(item) }}
+                    </span>
+                  </div>
+                </div>
+              </button>
+            </TransitionGroup>
+
+            <div
+              v-if="loadingMoreRelated"
+              role="status"
+              aria-busy="true"
+              aria-label="Loading more recipes"
+              class="space-y-2.5 pt-1"
+            >
+              <div
+                v-for="n in RELATED_LOAD_MORE_SKELETON_COUNT"
+                :key="`related-skel-${n}`"
+                class="flex items-center gap-3 p-2 rounded-xl border border-border/60 bg-card/70 animate-pulse"
+              >
+                <div class="w-20 aspect-16/10 rounded-lg bg-muted shrink-0" />
+                <div class="flex-1 min-w-0 space-y-1.5">
+                  <div class="h-3 w-4/5 rounded bg-muted" />
+                  <div class="h-2.5 w-3/5 rounded bg-muted/80" />
+                  <div class="h-2.5 w-1/2 rounded bg-muted/70" />
                 </div>
               </div>
-            </button>
+              <div class="flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-medium text-muted-foreground">
+                <Loader2 class="w-3.5 h-3.5 animate-spin text-primary" />
+                <span>Loading more recipes...</span>
+              </div>
+            </div>
+
+            <div v-else-if="loadMoreRelatedError" class="flex justify-center pt-1">
+              <button
+                type="button"
+                @click="loadNextRelatedPage"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-card hover:bg-muted text-foreground text-[11px] font-medium cursor-pointer transition-colors"
+              >
+                <RotateCcw class="w-3 h-3 text-primary" />
+                <span>Retry loading more</span>
+              </button>
+            </div>
+
+            <div
+              v-else-if="relatedHasMore"
+              ref="relatedSentinelRef"
+              class="flex justify-center pt-1"
+            >
+              <button
+                type="button"
+                @click="loadNextRelatedPage"
+                class="text-[11px] font-medium text-muted-foreground hover:text-primary px-3 py-1 rounded-full hover:bg-muted/70 cursor-pointer transition-colors"
+              >
+                Load more recipes
+              </button>
+            </div>
+
+            <div v-else class="py-2 text-center text-[11px] text-muted-foreground">
+              New recipes are coming soon!
+            </div>
           </div>
         </div>
       </aside>
@@ -456,8 +906,31 @@ function sidebarDelayStyle(index: number): Record<string, string> {
   animation: pageRiseIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
 }
 
-.sidebar-card-reveal {
-  animation: pageRiseIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) var(--card-delay, 140ms) both;
+.recipe-grid-enter-active {
+  transition:
+    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--card-enter-delay, 0ms);
+}
+
+.recipe-grid-leave-active {
+  transition:
+    opacity 180ms ease-in,
+    transform 180ms ease-in;
+}
+
+.recipe-grid-enter-from {
+  opacity: 0;
+  transform: translateY(12px) scale(0.98);
+}
+
+.recipe-grid-leave-to {
+  opacity: 0;
+  transform: scale(0.98);
+}
+
+.recipe-grid-move {
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes pageRiseIn {
@@ -474,8 +947,11 @@ function sidebarDelayStyle(index: number): Record<string, string> {
 @media (prefers-reduced-motion: reduce) {
   .page-reveal,
   .sidebar-reveal,
-  .sidebar-card-reveal {
+  .recipe-grid-enter-active,
+  .recipe-grid-leave-active,
+  .recipe-grid-move {
     animation: none;
+    transition: none;
     opacity: 1;
     transform: none;
   }

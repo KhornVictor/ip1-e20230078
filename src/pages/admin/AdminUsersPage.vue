@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UserAvatar from '@/components/ui/avatar/UserAvatar.vue'
 import { onMounted, ref } from 'vue'
 import type { AdminUserRecord, PaginationMeta, UserRole } from '@/api/types'
 import AppButton from '@/components/ui/button/AppButton.vue'
@@ -69,7 +70,17 @@ onMounted(() => {
       :rows="users as unknown as Record<string, unknown>[]"
     >
       <template #cell="{ row, colKey }">
-        <template v-if="colKey === 'role'">
+        <template v-if="colKey === 'name'">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <UserAvatar
+              :src="typeof row.avatarUrl === 'string' ? row.avatarUrl : null"
+              :name="String(row.name ?? 'User')"
+              size="sm"
+            />
+            <span class="font-medium text-foreground truncate">{{ row.name }}</span>
+          </div>
+        </template>
+        <template v-else-if="colKey === 'role'">
           <select
             :value="String(row.role)"
             @change="handleRoleChange(String(row.id), ($event.target as HTMLSelectElement).value as UserRole)"

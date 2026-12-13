@@ -48,7 +48,7 @@ function handleBackToTop(event: MouseEvent) {
           @click="emit('navigate', '/explore')"
           class="inline-flex items-center gap-2.5 text-foreground hover:text-primary transition-colors cursor-pointer"
         >
-          <span class="w-9 h-9 rounded-xl bg-secondary text-primary flex items-center justify-center border border-border">
+          <span class="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center border border-border">
             <ChefHat class="w-5 h-5" />
           </span>
           <span class="text-2xl font-secondary tracking-wide">CookShare</span>

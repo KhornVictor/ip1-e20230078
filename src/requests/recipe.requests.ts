@@ -143,9 +143,17 @@ export const recipeRequests = {
 
   async submitReview(
     recipeId: string,
-    payload: { rating: number; comment?: string },
+    payload: { rating?: number | null; comment?: string; parentId?: string | null },
   ) {
     const res = await userApiService.upsertReview(recipeId, payload)
+    invalidateCache(`recipes:reviews:${recipeId}`)
+    invalidateCache('recipes:detail:')
+    invalidateCache('recipes:explore:')
+    return res
+  },
+
+  async deleteOwnReview(recipeId: string, reviewId: string) {
+    const res = await userApiService.deleteReview(recipeId, reviewId)
     invalidateCache(`recipes:reviews:${recipeId}`)
     invalidateCache('recipes:detail:')
     invalidateCache('recipes:explore:')

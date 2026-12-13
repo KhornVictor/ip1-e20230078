@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import UserAvatar from '@/components/ui/avatar/UserAvatar.vue'
 import { computed, ref, watch } from 'vue'
 import {
   BarChart3,
@@ -7,14 +8,20 @@ import {
   Eye,
   EyeOff,
   Flag,
+  Lock,
+  LogIn,
   Pencil,
   Star,
   Trash2,
-  User,
+  UserPlus,
   Utensils,
+  X,
 } from 'lucide-vue-next'
 import type { IngredientItem, RecipeStepItem, Tag, ViewerRole } from '@/api/types'
 import AppButton from '../button/AppButton.vue'
+import RecipeCommentItem, { type RecipeDetailReview } from './RecipeCommentItem.vue'
+
+export type { RecipeDetailReview }
 
 export interface RecipeDetailModel {
   id: string
@@ -30,22 +37,18 @@ export interface RecipeDetailModel {
   tags?: Tag[]
 }
 
-export interface RecipeDetailReview {
-  id: string
-  rating: number
-  comment: string | null
-  reviewerName: string
-  createdAt: string
-}
-
 interface Props {
   recipe: RecipeDetailModel
   authorName: string
+  authorAvatar?: string | null
   categoryName: string
   ingredients: IngredientItem[]
   steps: RecipeStepItem[]
   reviews: RecipeDetailReview[]
   averageRating?: number
+  reviewCount?: number
+  commentCount?: number
+  currentUserId?: string | null
   favoriteCount: number
   isSaved: boolean
   isFollowing: boolean
@@ -61,6 +64,7 @@ const props = withDefaults(defineProps<Props>(), {
   canEditOrDelete: false,
   canFollow: true,
   actionBusy: false,
+  currentUserId: null,
 })
 
 const emit = defineEmits<{
@@ -71,28 +75,51 @@ const emit = defineEmits<{
   (e: 'deleteRecipe'): void
   (e: 'openAuthor', authorId: string): void
   (e: 'openAuth', mode: 'login' | 'register'): void
-  (e: 'submitReview', payload: { rating: number; comment: string }): void
+  (e: 'submitReview', payload: { rating: number | null; comment: string; parentId?: string | null }): void
   (e: 'deleteReview', reviewId: string): void
   (e: 'submitReport', reason: string): void
 }>()
 
 const checkedIds = ref<Set<string>>(new Set())
 const imgFailed = ref(false)
-const newRating = ref(5)
+const newRating = ref<number | null>(null)
 const newComment = ref('')
 const reviewError = ref('')
+const activeReplyId = ref<string | null>(null)
 const showReportForm = ref(false)
 const reportReason = ref('')
 const reportError = ref('')
+
+function countNestedComments(items: RecipeDetailReview[]): number {
+  let count = 0
+  for (const item of items) {
+    count += 1
+    if (item.replies?.length) {
+      count += countNestedComments(item.replies)
+    }
+  }
+  return count
+}
+
+const ratedReviewCount = computed(() => {
+  if (typeof props.reviewCount === 'number') return props.reviewCount
+  return props.reviews.filter((r) => typeof r.rating === 'number' && r.rating > 0).length
+})
+
+const totalCommentCount = computed(() => {
+  if (typeof props.commentCount === 'number') return props.commentCount
+  return countNestedComments(props.reviews)
+})
 
 const avgRating = computed(() => {
   const numeric = Number(props.averageRating)
   if (Number.isFinite(numeric) && numeric > 0) {
     return numeric.toFixed(1)
   }
-  if (!props.reviews.length) return 'New'
-  const total = props.reviews.reduce((sum, r) => sum + r.rating, 0)
-  return (total / props.reviews.length).toFixed(1)
+  const rated = props.reviews.filter((r) => typeof r.rating === 'number' && r.rating > 0)
+  if (!rated.length) return 'New'
+  const total = rated.reduce((sum, r) => sum + Number(r.rating ?? 0), 0)
+  return (total / rated.length).toFixed(1)
 })
 
 watch(
@@ -102,6 +129,8 @@ watch(
     showReportForm.value = false
     reviewError.value = ''
     reportError.value = ''
+    activeReplyId.value = null
+    newRating.value = null
   },
 )
 
@@ -118,7 +147,7 @@ const stats = computed(() => [
   {
     icon: Star,
     label: 'Rating',
-    value: `${avgRating.value}${props.showComments ? ` (${props.reviews.length})` : ''}`,
+    value: `${avgRating.value}${props.showComments ? ` (${ratedReviewCount.value})` : ''}`,
   },
   { icon: Bookmark, label: 'Bookmarks', value: `${props.favoriteCount} saves` },
 ])
@@ -144,12 +173,26 @@ function toggleIngredient(id: string) {
 
 function handleReview() {
   if (!newComment.value.trim()) {
-    reviewError.value = 'Please enter a short review comment before submitting.'
+    reviewError.value = 'Please enter a short review or comment before submitting.'
     return
   }
   reviewError.value = ''
-  emit('submitReview', { rating: newRating.value, comment: newComment.value.trim() })
+  emit('submitReview', {
+    rating: newRating.value,
+    comment: newComment.value.trim(),
+    parentId: null,
+  })
   newComment.value = ''
+  newRating.value = null
+}
+
+function handleReplySubmit(payload: { parentId: string; comment: string }) {
+  activeReplyId.value = null
+  emit('submitReview', {
+    rating: null,
+    comment: payload.comment,
+    parentId: payload.parentId,
+  })
 }
 
 function handleReport() {
@@ -165,44 +208,58 @@ function handleReport() {
 </script>
 
 <template>
-  <div class="w-full space-y-6 border border-primary rounded-2xl">
+  <div class="w-full relative min-h-105">
+    <div
+      :inert="role === 'PUBLIC'"
+      :aria-hidden="role === 'PUBLIC' || undefined"
+      :class="role === 'PUBLIC' ? 'public-blur-content blur-md select-none pointer-events-none' : ''"
+      class="w-full space-y-6 transition-[filter,opacity] duration-300"
+    >
     <!-- Title & Author Row + Hero Image -->
-    <div class="rounded-t-2xl bg-primary text-primary-foreground overflow-hidden shadow-sm">
+    <div class=" bg-primary text-primary-foreground overflow-hidden shadow-sm">
       <div class="flex flex-col gap-4 px-5 sm:px-6 pt-5 pb-4">
-        <div class="detail-reveal flex flex-wrap items-center gap-2" :style="revealStyle(0)">
+        <div
+          class="detail-reveal flex flex-col flex-wrap gap-2"
+          :style="revealStyle(0)"
+        >
           <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary-foreground">
             {{ recipe.title }}
           </h1>
-          <span
-            v-if="recipe.status === 'HIDDEN'"
-            class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-destructive text-destructive-foreground"
-          >
-            HIDDEN
-          </span>
-          <span
-            v-for="tag in recipe.tags ?? []"
-            :key="tag.id"
-            class="px-2.5 py-0.5 text-[11px] font-medium rounded-full bg-primary-foreground/15 text-primary-foreground border border-primary-foreground/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary-foreground/25"
-          >
-            #{{ tag.name }}
-          </span>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span
+              v-if="recipe.status === 'HIDDEN'"
+              class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-destructive text-destructive-foreground"
+            >
+              HIDDEN
+            </span>
+            <span
+              v-for="tag in recipe.tags ?? []"
+              :key="tag.id"
+              class="px-2.5 py-0.5 text-[11px] font-medium rounded-full bg-background text-primary border border-primary-foreground/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary-foreground/25"
+            >
+              #{{ tag.name }}
+            </span>
+          </div>
         </div>
 
         <div
           class="detail-reveal flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-primary-foreground/15"
           :style="revealStyle(70)"
         >
-          <div class="flex items-center gap-3">
+          <div v-if="role !== 'PUBLIC'" class="flex items-center gap-3">
             <button
               type="button"
               @click="emit('openAuthor', recipe.authorId)"
               class="flex items-center gap-3 text-left group cursor-pointer"
             >
-              <div
-                class="w-11 h-11 rounded-xl bg-primary-foreground/15 border border-primary-foreground/25 flex items-center justify-center transition-all duration-200 group-hover:bg-primary-foreground/25 group-hover:scale-105"
-              >
-                <User class="w-5 h-5 text-primary-foreground" />
-              </div>
+              <UserAvatar
+                :src="authorAvatar ?? null"
+                :name="authorName"
+                size="lg"
+                shape="circle"
+                variant="inverse"
+                class="transition-transform duration-200 group-hover:scale-105"
+              />
               <div>
                 <p
                   class="text-sm font-bold text-primary-foreground group-hover:text-secondary transition-colors"
@@ -214,6 +271,9 @@ function handleReport() {
                 </p>
               </div>
             </button>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
             <AppButton
               v-if="role !== 'PUBLIC' && canFollow"
               size="sm"
@@ -224,10 +284,8 @@ function handleReport() {
             >
               {{ isFollowing ? 'Following' : 'Follow' }}
             </AppButton>
-          </div>
-
-          <div class="flex items-center gap-2 flex-wrap">
             <AppButton
+              v-if="role !== 'PUBLIC'"
               size="sm"
               :disabled="actionBusy"
               :variant="isSaved ? 'secondary' : 'ghost'"
@@ -311,7 +369,7 @@ function handleReport() {
 
       <!-- Hero Image -->
       <div
-        class="detail-reveal group/hero aspect-21/9 w-full border-t border-primary-foreground/15 bg-secondary/90 overflow-hidden flex items-center justify-center"
+        class="detail-reveal group/hero aspect-21/9 w-full overflow-hidden flex items-center justify-center"
         :style="revealStyle(120)"
       >
         <img
@@ -322,7 +380,9 @@ function handleReport() {
           class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover/hero:scale-103"
         />
         <div v-else class="flex flex-col items-center gap-2 text-secondary-foreground/75">
-          <Utensils class="w-10 h-10 opacity-50 transition-transform duration-300 group-hover/hero:scale-110" />
+          <Utensils
+            class="w-10 h-10 opacity-50 transition-transform duration-300 group-hover/hero:scale-110"
+          />
           <span class="text-xs font-medium">{{ recipe.title }}</span>
         </div>
       </div>
@@ -416,39 +476,55 @@ function handleReport() {
       <section
         v-if="showComments"
         :style="revealStyle(380)"
-        class="detail-reveal rounded-2xl border border-border/85 bg-card p-5 sm:p-6 space-y-4 shadow-2xs"
+        class="detail-reveal space-y-4 shadow-2xs"
       >
         <h2 class="text-base font-bold text-foreground pb-2.5 border-b border-border/70">
-          Comment ({{ reviews.length }})
+          Comment ({{ totalCommentCount }})
         </h2>
 
-        <form @submit.prevent="handleReview" class="space-y-3 pb-4 border-b border-border/70">
-          <div class="flex items-center gap-1">
-            <span class="text-xs text-muted-foreground mr-2">Rating:</span>
-            <button
-              v-for="star in 5"
-              :key="star"
-              type="button"
-              @click="newRating = star"
-              class="cursor-pointer p-0.5 transition-transform duration-150 hover:scale-125 active:scale-95"
-              :aria-label="`Rate ${star} stars`"
-            >
-              <Star
-                class="w-4 h-4 transition-colors duration-150"
-                :class="
-                  star <= newRating ? 'text-amber-500 fill-amber-500' : 'text-muted-foreground/40'
-                "
-              />
-            </button>
+        <form @submit.prevent="handleReview" class="space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1">
+              <span class="text-xs text-muted-foreground mr-1">Rating:</span>
+              <button
+                v-for="star in 5"
+                :key="star"
+                type="button"
+                @click="newRating = star"
+                class="cursor-pointer p-0.5 transition-transform duration-150 hover:scale-125 active:scale-95"
+                :aria-label="`Rate ${star} stars`"
+              >
+                <Star
+                  class="w-4 h-4 transition-colors duration-150"
+                  :class="
+                    newRating !== null && star <= newRating
+                      ? 'text-amber-500 fill-amber-500'
+                      : 'text-muted-foreground/40'
+                  "
+                />
+              </button>
+              <button
+                v-if="newRating !== null"
+                type="button"
+                @click="newRating = null"
+                aria-label="Reset rating"
+                title="Reset rating"
+                class="ml-1 inline-flex items-center justify-center w-5 h-5 rounded-full border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
+              >
+                <X class="w-3 h-3" />
+              </button>
+            </div>
           </div>
           <div class="flex flex-col sm:flex-row gap-2">
             <textarea
               v-model="newComment"
               rows="2"
-              placeholder="Share your cooking notes..."
-              class="flex-1 px-3 py-2 text-xs rounded-xl border border-input bg-background text-foreground transition-colors duration-200 focus:outline-none focus:border-primary"
+              placeholder="Share your cooking notes or add another comment..."
+              class="flex-1 px-3 text-xs border-b border-input bg-background text-foreground transition-colors duration-200 focus:outline-none focus:border-primary"
             />
-            <AppButton size="sm" variant="primary" type="submit">Post Review</AppButton>
+            <AppButton size="sm" variant="primary" type="submit" :disabled="actionBusy">
+              {{ newRating === null ? 'Post Comment' : 'Post Review' }}
+            </AppButton>
           </div>
           <p v-if="reviewError" class="text-xs text-destructive">{{ reviewError }}</p>
         </form>
@@ -457,33 +533,70 @@ function handleReport() {
           No reviews yet. Be the first to rate this recipe!
         </div>
         <TransitionGroup v-else name="review-list" tag="div" class="space-y-3">
-          <div
+          <RecipeCommentItem
             v-for="rev in reviews"
             :key="rev.id"
-            class="flex items-start justify-between gap-3 p-3.5 rounded-xl bg-muted/40 border border-border/80 transition-all duration-200 hover:border-primary/40 hover:bg-muted/60"
-          >
-            <div class="space-y-1">
-              <div class="flex items-center gap-2 text-xs">
-                <span class="font-bold text-foreground">{{ rev.reviewerName }}</span>
-                <span class="text-amber-500 font-semibold">{{ '★'.repeat(rev.rating) }}</span>
-                <span class="text-muted-foreground">{{
-                  String(rev.createdAt ?? '').slice(0, 10)
-                }}</span>
-              </div>
-              <p class="text-xs text-foreground">{{ rev.comment }}</p>
-            </div>
-            <button
-              v-if="role === 'ADMIN'"
-              type="button"
-              @click="emit('deleteReview', rev.id)"
-              aria-label="Delete review"
-              class="text-muted-foreground hover:text-destructive cursor-pointer p-1 transition-all duration-150 hover:scale-110 active:scale-95"
-            >
-              <Trash2 class="w-4 h-4" />
-            </button>
-          </div>
+            :comment="rev"
+            :role="role"
+            :current-user-id="currentUserId"
+            :recipe-author-id="recipe.authorId"
+            :active-reply-id="activeReplyId"
+            :action-busy="actionBusy"
+            @start-reply="activeReplyId = $event"
+            @cancel-reply="activeReplyId = null"
+            @submit-reply="handleReplySubmit"
+            @delete-review="emit('deleteReview', $event)"
+          />
         </TransitionGroup>
       </section>
+      </div>
+    </div>
+
+    <!-- Centered Login Required Overlay for PUBLIC visitors -->
+    <div
+      v-if="role === 'PUBLIC'"
+      role="region"
+      aria-label="Login required to view recipe"
+      class="auth-gate-reveal absolute inset-0 z-20 flex justify-center items-start pt-16 sm:pt-24 p-4 sm:p-6 bg-background/25 backdrop-blur-[2px] rounded-2xl"
+    >
+      <div
+        class="sticky top-1/3 w-full max-w-md rounded-2xl border border-border/90 bg-card/95 backdrop-blur-md p-6 sm:p-8 text-center shadow-2xl space-y-4"
+      >
+        <div
+          class="w-12 h-12 mx-auto rounded-2xl bg-primary text-white flex items-center justify-center"
+        >
+          <Lock class="w-5 h-5" />
+        </div>
+        <div class="space-y-1.5">
+          <h2 class="text-lg font-extrabold tracking-tight text-foreground">Login Required</h2>
+          <p class="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+            Sign in or create an account to view the full ingredients, cooking steps, and community comments for this recipe.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+          <AppButton
+            size="md"
+            variant="primary"
+            class="rounded-full! px-5! transition-all duration-200 hover:-translate-y-0.5 active:scale-95 shadow-xs"
+            @click="emit('openAuth', 'login')"
+          >
+            <LogIn class="w-4 h-4" />
+            <span>Login</span>
+          </AppButton>
+          <AppButton
+            size="md"
+            variant="outline"
+            class="rounded-full! px-5! transition-all duration-200 hover:-translate-y-0.5 active:scale-95"
+            @click="emit('openAuth', 'register')"
+          >
+            <UserPlus class="w-4 h-4" />
+            <span>Register</span>
+          </AppButton>
+        </div>
+      </div>
+
+      <!-- <div class="absolute inset-0 z-10 bg-background/25 backdrop-blur-[2px] rounded-2xl"></div> -->
+
     </div>
   </div>
 </template>
@@ -491,6 +604,27 @@ function handleReport() {
 <style scoped>
 .detail-reveal {
   animation: detailRiseIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms) both;
+}
+
+.public-blur-content {
+  filter: blur(10px);
+  opacity: 0.72;
+  animation: publicBlurIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.auth-gate-reveal {
+  animation: detailRiseIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+
+@keyframes publicBlurIn {
+  from {
+    filter: blur(0px);
+    opacity: 1;
+  }
+  to {
+    filter: blur(10px);
+    opacity: 0.72;
+  }
 }
 
 @keyframes detailRiseIn {
@@ -535,8 +669,14 @@ function handleReport() {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .detail-reveal {
+  .detail-reveal,
+  .public-blur-content,
+  .auth-gate-reveal {
     animation: none;
+  }
+
+  .detail-reveal,
+  .auth-gate-reveal {
     opacity: 1;
     transform: none;
   }

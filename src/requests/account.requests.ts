@@ -52,22 +52,53 @@ const feedbackHistory = ref<FeedbackEntry[]>([
   },
 ])
 
+function syncAuthStoreUser(nextUser: {
+  name?: string
+  avatarFileId?: string | null
+  avatarUrl?: string | null
+}) {
+  const authStore = useAuthStore()
+  if (authStore.user) {
+    authStore.user = {
+      ...authStore.user,
+      ...(nextUser.name !== undefined ? { name: nextUser.name } : {}),
+      ...(nextUser.avatarFileId !== undefined
+        ? { avatarFileId: nextUser.avatarFileId }
+        : {}),
+      ...(nextUser.avatarUrl !== undefined ? { avatarUrl: nextUser.avatarUrl } : {}),
+    }
+  }
+}
+
 export const accountRequests = {
   async loadProfile(force = false) {
-    return fetchWithCache(
+    const profile = await fetchWithCache(
       'account:profile',
       () => userApiService.getProfile(),
       { ttlMs: 30_000, force },
     )
+    syncAuthStoreUser(profile)
+    return profile
   },
 
   async updateDisplayName(name: string) {
     const updated = await userApiService.updateProfile(name)
-    const authStore = useAuthStore()
-    if (authStore.user) {
-      authStore.user = { ...authStore.user, name: updated.name }
-    }
+    syncAuthStoreUser(updated)
     invalidateCache('account:profile')
+    return updated
+  },
+
+  async uploadAvatar(file: File) {
+    const result = await userApiService.uploadAvatar(file)
+    syncAuthStoreUser(result.user)
+    invalidateCache()
+    return result
+  },
+
+  async removeAvatar() {
+    const updated = await userApiService.removeAvatar()
+    syncAuthStoreUser(updated)
+    invalidateCache()
     return updated
   },
 

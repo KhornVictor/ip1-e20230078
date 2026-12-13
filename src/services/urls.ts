@@ -1,3 +1,5 @@
+import { API_BASE_URL } from '@/api/api'
+
 export const AUTH_URLS = {
   register: '/auth/register',
   login: '/auth/login',
@@ -24,6 +26,8 @@ export const USER_URLS = {
   favorites: '/user/favorites',
   favoriteRecipe: (id: string) => `/user/recipes/${id}/favorite`,
   recipeReviews: (id: string) => `/user/recipes/${id}/reviews`,
+  recipeReviewById: (recipeId: string, reviewId: string) =>
+    `/user/recipes/${recipeId}/reviews/${reviewId}`,
   followChef: (id: string) => `/user/chefs/${id}/follow`,
   reportRecipe: (id: string) => `/user/recipes/${id}/report`,
 } as const
@@ -47,3 +51,33 @@ export const ADMIN_URLS = {
   moderation: '/admin/moderation',
   moderationById: (id: string) => `/admin/moderation/${id}`,
 } as const
+
+export const FILE_URLS = {
+  userAvatar: '/file/user',
+  foodImage: '/file/food',
+  recipeFoodImage: (recipeId: string) => `/file/food/${recipeId}`,
+} as const
+
+export function resolveMediaUrl(url?: string | null): string | null {
+  const cleaned = url?.trim()
+  if (!cleaned) return null
+  if (
+    cleaned.startsWith('http://') ||
+    cleaned.startsWith('https://') ||
+    cleaned.startsWith('blob:') ||
+    cleaned.startsWith('data:')
+  ) {
+    return cleaned
+  }
+  if (
+    cleaned.startsWith('/api/') &&
+    (API_BASE_URL.startsWith('http://') || API_BASE_URL.startsWith('https://'))
+  ) {
+    try {
+      return `${new URL(API_BASE_URL).origin}${cleaned}`
+    } catch {
+      return cleaned
+    }
+  }
+  return cleaned
+}
