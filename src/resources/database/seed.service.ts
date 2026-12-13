@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, Optional, OnModuleInit } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import * as bcrypt from 'bcryptjs';
 import * as fs from 'fs';
@@ -7,12 +7,14 @@ import type { Transaction } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import {
   Difficulty,
+  FileCategory,
   RecipeStatus,
   ReportStatus,
   UserRole,
 } from '../../common/enums/domain.enums';
 import { CategoryModel } from './models/category.model';
 import { FavoriteModel } from './models/favorite.model';
+import { FileModel } from './models/file.model';
 import { FollowModel } from './models/follow.model';
 import { IngredientModel } from './models/ingredient.model';
 import { RecipeReportModel } from './models/recipe-report.model';
@@ -22,6 +24,7 @@ import { RecipeModel } from './models/recipe.model';
 import { ReviewModel } from './models/review.model';
 import { TagModel } from './models/tag.model';
 import { UserModel } from './models/user.model';
+import { ensureDatabaseSchemaReady } from './schema-upgrade';
 
 type SeedUserRecord = {
   id: string;
@@ -29,6 +32,8 @@ type SeedUserRecord = {
   name: string;
   password: string;
   role: UserRole;
+  avatarFileId?: string | null;
+  avatarUrl?: string | null;
 };
 
 type SeedCategoryRecord = {
@@ -42,13 +47,25 @@ type SeedTagRecord = {
   name: string;
 };
 
+type SeedFileRecord = {
+  id: string;
+  category: FileCategory;
+  filename: string;
+  originalName: string;
+  mimetype: string;
+  size: number;
+  storagePath: string;
+  url: string;
+  uploadedById: string | null;
+};
+
 type SeedRecipeRecord = {
   id: string;
   title: string;
   description: string | null;
   cookingTimeMinutes: number;
   difficulty: Difficulty;
-  imageUrl: string | null;
+  imageFileId: string | null;
   status: RecipeStatus;
   categoryId: string;
   authorId: string;
@@ -76,10 +93,11 @@ type SeedRecipeTagRecord = {
 
 type SeedReviewRecord = {
   id: string;
-  rating: number;
+  rating: number | null;
   comment: string | null;
   userId: string;
   recipeId: string;
+  parentId?: string | null;
 };
 
 type SeedFavoriteRecord = {
@@ -101,6 +119,7 @@ type SeedReportRecord = {
 };
 
 export interface SeedSummaryCounts {
+  files: number;
   users: number;
   categories: number;
   tags: number;
@@ -157,6 +176,9 @@ export class SeedService implements OnModuleInit {
     @InjectModel(FollowModel) private readonly followModel: typeof FollowModel,
     @InjectModel(RecipeReportModel)
     private readonly reportModel: typeof RecipeReportModel,
+    @Optional()
+    @InjectModel(FileModel)
+    private readonly fileModel?: typeof FileModel,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -170,7 +192,13 @@ export class SeedService implements OnModuleInit {
     message: string;
     inserted: SeedSummaryCounts;
     skipped: SeedSummaryCounts;
+    relinkedImages: number;
   }> {
+    await ensureDatabaseSchemaReady(this.sequelize);
+
+    const files = this.fileModel
+      ? this.loadSeedData<SeedFileRecord>('file.json')
+      : [];
     const users = this.loadSeedData<SeedUserRecord>('user.json');
     const categories = this.loadSeedData<SeedCategoryRecord>('category.json');
     const tags = this.loadSeedData<SeedTagRecord>('tag.json');
@@ -186,6 +214,7 @@ export class SeedService implements OnModuleInit {
     const reports = this.loadSeedData<SeedReportRecord>('recipe-report.json');
 
     const inserted: SeedSummaryCounts = {
+      files: 0,
       users: 0,
       categories: 0,
       tags: 0,
@@ -200,10 +229,18 @@ export class SeedService implements OnModuleInit {
     };
 
     const skipped: SeedSummaryCounts = { ...inserted };
+    let relinkedImages = 0;
 
     await this.sequelize.transaction(async (transaction: Transaction) => {
-      const userIdMap = await this.seedUsers(
+      const fileIdMap = await this.seedFiles(
+        files,
+        transaction,
+        inserted,
+        skipped,
+      );
+      const { userIdMap, updatedUsers } = await this.seedUsers(
         users,
+        fileIdMap,
         transaction,
         inserted,
         skipped,
@@ -225,14 +262,16 @@ export class SeedService implements OnModuleInit {
         'tags',
       );
 
-      const validRecipeIds = await this.seedRecipes(
+      const { validRecipeIds, updatedImages } = await this.seedRecipes(
         recipes,
         userIdMap,
         categoryIdMap,
+        fileIdMap,
         transaction,
         inserted,
         skipped,
       );
+      relinkedImages = updatedUsers + updatedImages;
 
       await this.seedByIdForRecipe(
         this.ingredientModel,
@@ -297,52 +336,148 @@ export class SeedService implements OnModuleInit {
 
     const totalInserted = sumCounts(inserted);
     const totalSkipped = sumCounts(skipped);
+    const hasChanges = totalInserted > 0 || relinkedImages > 0;
 
-    const message =
-      totalInserted > 0
-        ? `Seeded ${totalInserted} new records (${inserted.recipes} recipes, ${inserted.ingredients} ingredients, ${inserted.steps} steps); skipped ${totalSkipped} conflicting records`
-        : `All ${totalSkipped} seed records already exist; nothing to insert`;
+    const message = hasChanges
+      ? `Seeded ${totalInserted} new records (${inserted.files} files, ${inserted.recipes} recipes, ${inserted.ingredients} ingredients, ${inserted.steps} steps)${relinkedImages > 0 ? `, backfilled ${relinkedImages} recipe images` : ''}; skipped ${totalSkipped} conflicting records`
+      : `All ${totalSkipped} seed records already exist; nothing to insert`;
 
     this.logger.log(message);
     return {
-      seeded: totalInserted > 0,
+      seeded: hasChanges,
       message,
       inserted,
       skipped,
+      relinkedImages,
     };
   }
 
-  private async seedUsers(
-    users: SeedUserRecord[],
+  private async seedFiles(
+    files: SeedFileRecord[],
     transaction: Transaction,
     inserted: SeedSummaryCounts,
     skipped: SeedSummaryCounts,
   ): Promise<Map<string, string>> {
-    const existingRows = await this.userModel.findAll({
-      attributes: ['id', 'email'],
+    const fileIdMap = new Map<string, string>();
+    if (!this.fileModel || files.length === 0) {
+      return fileIdMap;
+    }
+
+    const existingRows = await this.fileModel.findAll({
+      attributes: ['id', 'filename', 'storagePath', 'url'],
       transaction,
     });
 
-    const existingIds = new Set(existingRows.map((row) => row.id));
+    const existingById = new Map(existingRows.map((row) => [row.id, row]));
+    const existingIdByFilename = new Map(
+      existingRows.map((row) => [row.filename, row.id]),
+    );
+    const existingIdByUrl = new Map(
+      existingRows.map((row) => [row.url, row.id]),
+    );
+    const pendingFiles: SeedFileRecord[] = [];
+
+    for (const file of files) {
+      const existingByPk = existingById.get(file.id);
+      if (existingByPk) {
+        if (
+          (existingByPk.filename !== file.filename ||
+            existingByPk.storagePath !== file.storagePath ||
+            existingByPk.url !== file.url) &&
+          typeof this.fileModel.update === 'function'
+        ) {
+          await this.fileModel.update(
+            {
+              filename: file.filename,
+              storagePath: file.storagePath,
+              url: file.url,
+              size: file.size,
+              mimetype: file.mimetype,
+            },
+            { where: { id: file.id }, transaction },
+          );
+        }
+        fileIdMap.set(file.id, file.id);
+        skipped.files += 1;
+        continue;
+      }
+
+      const matchedId =
+        existingIdByFilename.get(file.filename) ??
+        existingIdByUrl.get(file.url);
+      if (matchedId) {
+        fileIdMap.set(file.id, matchedId);
+        skipped.files += 1;
+        continue;
+      }
+
+      fileIdMap.set(file.id, file.id);
+      pendingFiles.push(file);
+    }
+
+    if (pendingFiles.length > 0) {
+      await this.fileModel.bulkCreate(pendingFiles, {
+        transaction,
+        ignoreDuplicates: true,
+      });
+      inserted.files = pendingFiles.length;
+    }
+
+    return fileIdMap;
+  }
+
+  private async seedUsers(
+    users: SeedUserRecord[],
+    fileIdMap: Map<string, string>,
+    transaction: Transaction,
+    inserted: SeedSummaryCounts,
+    skipped: SeedSummaryCounts,
+  ): Promise<{ userIdMap: Map<string, string>; updatedUsers: number }> {
+    const existingRows = await this.userModel.findAll({
+      attributes: ['id', 'email', 'avatarFileId', 'avatarUrl'],
+      transaction,
+    });
+
+    const existingById = new Map(existingRows.map((row) => [row.id, row]));
     const existingIdByEmail = new Map(
       existingRows.map((row) => [normalizeKey(row.email), row.id]),
     );
     const seenBatchEmails = new Set<string>();
     const userIdMap = new Map<string, string>();
     const pendingUsers: SeedUserRecord[] = [];
+    let updatedUsers = 0;
 
     for (const user of users) {
       const normalizedEmail = normalizeKey(user.email);
-      const matchedByEmail = existingIdByEmail.get(normalizedEmail);
+      const matchedId = existingById.has(user.id)
+        ? user.id
+        : existingIdByEmail.get(normalizedEmail);
+      const resolvedAvatarFileId = user.avatarFileId
+        ? (fileIdMap.get(user.avatarFileId) ?? user.avatarFileId)
+        : null;
+      const resolvedAvatarUrl = user.avatarUrl ?? null;
 
-      if (existingIds.has(user.id)) {
-        userIdMap.set(user.id, user.id);
-        skipped.users += 1;
-        continue;
-      }
-
-      if (matchedByEmail) {
-        userIdMap.set(user.id, matchedByEmail);
+      if (matchedId) {
+        const existingUser = existingById.get(matchedId);
+        const needsBackfill =
+          existingUser &&
+          resolvedAvatarFileId !== null &&
+          ((existingUser.avatarFileId ?? null) === null ||
+            (existingUser.avatarFileId === resolvedAvatarFileId &&
+              existingUser.avatarUrl !== resolvedAvatarUrl));
+        if (needsBackfill && typeof this.userModel.update === 'function') {
+          await this.userModel.update(
+            {
+              avatarFileId: resolvedAvatarFileId,
+              avatarUrl: resolvedAvatarUrl,
+            },
+            { where: { id: matchedId }, transaction },
+          );
+          existingUser.avatarFileId = resolvedAvatarFileId;
+          existingUser.avatarUrl = resolvedAvatarUrl;
+          updatedUsers += 1;
+        }
+        userIdMap.set(user.id, matchedId);
         skipped.users += 1;
         continue;
       }
@@ -354,7 +489,11 @@ export class SeedService implements OnModuleInit {
 
       seenBatchEmails.add(normalizedEmail);
       userIdMap.set(user.id, user.id);
-      pendingUsers.push(user);
+      pendingUsers.push({
+        ...user,
+        avatarFileId: resolvedAvatarFileId,
+        avatarUrl: resolvedAvatarUrl,
+      });
     }
 
     if (pendingUsers.length > 0) {
@@ -366,7 +505,7 @@ export class SeedService implements OnModuleInit {
       inserted.users = hashedUsers.length;
     }
 
-    return userIdMap;
+    return { userIdMap, updatedUsers };
   }
 
   private async seedNamedEntities<
@@ -443,26 +582,48 @@ export class SeedService implements OnModuleInit {
     recipes: SeedRecipeRecord[],
     userIdMap: Map<string, string>,
     categoryIdMap: Map<string, string>,
+    fileIdMap: Map<string, string>,
     transaction: Transaction,
     inserted: SeedSummaryCounts,
     skipped: SeedSummaryCounts,
-  ): Promise<Set<string>> {
+  ): Promise<{ validRecipeIds: Set<string>; updatedImages: number }> {
     const existingRows = await this.recipeModel.findAll({
-      attributes: ['id'],
+      attributes: ['id', 'imageFileId'],
       transaction,
     });
+    const existingImageById = new Map(
+      existingRows.map((row) => [row.id, row.imageFileId ?? null]),
+    );
     const validRecipeIds = new Set(existingRows.map((row) => row.id));
     const toInsert: SeedRecipeRecord[] = [];
+    let updatedImages = 0;
 
     for (const recipe of recipes) {
       const resolvedAuthorId = userIdMap.get(recipe.authorId);
       const resolvedCategoryId = categoryIdMap.get(recipe.categoryId);
+      const resolvedImageFileId = recipe.imageFileId
+        ? (fileIdMap.get(recipe.imageFileId) ?? recipe.imageFileId)
+        : null;
 
-      if (
-        validRecipeIds.has(recipe.id) ||
-        !resolvedAuthorId ||
-        !resolvedCategoryId
-      ) {
+      if (validRecipeIds.has(recipe.id)) {
+        const currentImageFileId = existingImageById.get(recipe.id) ?? null;
+        if (
+          currentImageFileId === null &&
+          resolvedImageFileId !== null &&
+          typeof this.recipeModel.update === 'function'
+        ) {
+          await this.recipeModel.update(
+            { imageFileId: resolvedImageFileId },
+            { where: { id: recipe.id }, transaction },
+          );
+          existingImageById.set(recipe.id, resolvedImageFileId);
+          updatedImages += 1;
+        }
+        skipped.recipes += 1;
+        continue;
+      }
+
+      if (!resolvedAuthorId || !resolvedCategoryId) {
         skipped.recipes += 1;
         continue;
       }
@@ -472,6 +633,7 @@ export class SeedService implements OnModuleInit {
         ...recipe,
         authorId: resolvedAuthorId,
         categoryId: resolvedCategoryId,
+        imageFileId: resolvedImageFileId,
       });
     }
 
@@ -483,7 +645,7 @@ export class SeedService implements OnModuleInit {
       inserted.recipes = toInsert.length;
     }
 
-    return validRecipeIds;
+    return { validRecipeIds, updatedImages };
   }
 
   private async seedByIdForRecipe<
@@ -584,12 +746,14 @@ export class SeedService implements OnModuleInit {
     skipped: SeedSummaryCounts,
   ): Promise<void> {
     const existingRows = await this.reviewModel.findAll({
-      attributes: ['id', 'userId', 'recipeId'],
+      attributes: ['id', 'userId', 'recipeId', 'parentId'],
       transaction,
     });
     const seenIds = new Set(existingRows.map((row) => row.id));
     const seenUserRecipe = new Set(
-      existingRows.map((row) => compositePairKey(row.userId, row.recipeId)),
+      existingRows
+        .filter((row) => !row.parentId)
+        .map((row) => compositePairKey(row.userId, row.recipeId)),
     );
     const toInsert: SeedReviewRecord[] = [];
 
@@ -601,14 +765,23 @@ export class SeedService implements OnModuleInit {
       }
 
       const pairKey = compositePairKey(resolvedUserId, review.recipeId);
-      if (seenIds.has(review.id) || seenUserRecipe.has(pairKey)) {
+      if (
+        seenIds.has(review.id) ||
+        (!review.parentId && seenUserRecipe.has(pairKey))
+      ) {
         skipped.reviews += 1;
         continue;
       }
 
       seenIds.add(review.id);
-      seenUserRecipe.add(pairKey);
-      toInsert.push({ ...review, userId: resolvedUserId });
+      if (!review.parentId) {
+        seenUserRecipe.add(pairKey);
+      }
+      toInsert.push({
+        ...review,
+        userId: resolvedUserId,
+        parentId: review.parentId ?? null,
+      });
     }
 
     if (toInsert.length > 0) {
@@ -772,6 +945,8 @@ export class SeedService implements OnModuleInit {
       name: string;
       passwordHash: string;
       role: UserRole;
+      avatarFileId: string | null;
+      avatarUrl: string | null;
     }> = [];
 
     for (const user of users) {
@@ -787,6 +962,8 @@ export class SeedService implements OnModuleInit {
         name: user.name,
         passwordHash,
         role: user.role,
+        avatarFileId: user.avatarFileId ?? null,
+        avatarUrl: user.avatarUrl ?? null,
       });
     }
 

@@ -5,6 +5,7 @@ import jwtConfig from '../config/jwt.config';
 import { AuthService } from './auth.service';
 import { CategoriesService } from './categories.service';
 import { FavoritesService } from './favorites.service';
+import { FilesService } from './files.service';
 import { FollowsService } from './follows.service';
 import { RecipesService } from './recipes.service';
 import { ReportsService } from './reports.service';
@@ -26,6 +27,7 @@ const ALL_SERVICES = [
   FavoritesService,
   FollowsService,
   ReportsService,
+  FilesService,
 ];
 
 @Global()

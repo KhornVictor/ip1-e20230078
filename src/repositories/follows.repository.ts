@@ -32,7 +32,7 @@ export class FollowsRepository extends BaseRepository<FollowModel> {
         {
           model: UserModel,
           as: 'follower',
-          attributes: ['id', 'name', 'role'],
+          attributes: ['id', 'name', 'role', 'avatarUrl', 'avatarFileId'],
         },
       ],
       order: [['createdAt', 'DESC']],
@@ -46,7 +46,7 @@ export class FollowsRepository extends BaseRepository<FollowModel> {
         {
           model: UserModel,
           as: 'following',
-          attributes: ['id', 'name', 'role'],
+          attributes: ['id', 'name', 'role', 'avatarUrl', 'avatarFileId'],
         },
       ],
       order: [['createdAt', 'DESC']],

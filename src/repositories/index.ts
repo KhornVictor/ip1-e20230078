@@ -1,6 +1,7 @@
 export * from './base.repository';
 export * from './categories.repository';
 export * from './favorites.repository';
+export * from './files.repository';
 export * from './follows.repository';
 export * from './recipes.repository';
 export * from './refresh-tokens.repository';

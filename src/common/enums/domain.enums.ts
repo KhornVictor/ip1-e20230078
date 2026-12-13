@@ -30,3 +30,8 @@ export enum ReportStatus {
   RESOLVED = 'RESOLVED',
   DISMISSED = 'DISMISSED',
 }
+
+export enum FileCategory {
+  USERS = 'users',
+  FOODS = 'foods',
+}

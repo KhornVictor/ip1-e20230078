@@ -1,11 +1,18 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  Optional,
+} from '@nestjs/common';
 import type {
   QueryUsersDto,
   UpdateProfileDto,
   UpdateUserRoleDto,
 } from '../common/dto/user.dto';
+import { FileCategory } from '../common/enums/domain.enums';
 import { toPaginatedEnvelope } from '../common/helper/response-structure.helper';
 import type { ControllerResponseEnvelope } from '../common/interfaces/api-response.interface';
+import { FilesRepository } from '../repositories/files.repository';
 import { UsersRepository } from '../repositories/users.repository';
 import {
   SharedDataService,
@@ -27,6 +34,7 @@ export class UsersService {
   constructor(
     private readonly usersRepository: UsersRepository,
     private readonly sharedDataService: SharedDataService,
+    @Optional() private readonly filesRepository?: FilesRepository,
   ) {}
 
   async findAll(
@@ -84,9 +92,68 @@ export class UsersService {
       id,
     );
     const cleanedName = this.sharedDataService.cleanText(dto.name);
-    const updated = await this.usersRepository.updateInstance(user, {
+    const patch: {
+      name: string;
+      avatarUrl?: string | null;
+      avatarFileId?: string | null;
+    } = {
       name: cleanedName,
-    });
+    };
+
+    if (dto.avatarFileId !== undefined) {
+      if (dto.avatarFileId === null) {
+        patch.avatarFileId = null;
+        if (dto.avatarUrl === undefined) {
+          patch.avatarUrl = null;
+        }
+      } else {
+        if (!this.filesRepository) {
+          throw new BadRequestException('File repository is unavailable');
+        }
+        const file = this.sharedDataService.ensureExists(
+          await this.filesRepository.findById(dto.avatarFileId),
+          'File',
+          dto.avatarFileId,
+        );
+        if (file.category !== FileCategory.USERS) {
+          throw new BadRequestException(
+            'avatarFileId must reference a user avatar file',
+          );
+        }
+        if (file.uploadedById && file.uploadedById !== id) {
+          throw new ForbiddenException(
+            'You can only link avatar images you uploaded',
+          );
+        }
+        patch.avatarFileId = file.id;
+        patch.avatarUrl = file.url;
+      }
+    }
+
+    if (dto.avatarUrl !== undefined && dto.avatarFileId === undefined) {
+      const cleanedUrl = this.sharedDataService.cleanOptionalText(
+        dto.avatarUrl,
+      );
+      patch.avatarUrl = cleanedUrl;
+      if (cleanedUrl === null) {
+        patch.avatarFileId = null;
+      } else if (this.filesRepository) {
+        const matchedFile = await this.filesRepository.findByUrl(cleanedUrl);
+        if (
+          matchedFile &&
+          matchedFile.category === FileCategory.USERS &&
+          (!matchedFile.uploadedById || matchedFile.uploadedById === id)
+        ) {
+          patch.avatarFileId = matchedFile.id;
+        } else {
+          patch.avatarFileId = null;
+        }
+      } else {
+        patch.avatarFileId = null;
+      }
+    }
+
+    const updated = await this.usersRepository.updateInstance(user, patch);
     return this.sharedDataService.sanitizeUser(updated);
   }
 

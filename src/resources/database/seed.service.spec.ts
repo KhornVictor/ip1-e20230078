@@ -6,6 +6,7 @@ import { SeedService } from './seed.service';
 interface MockBulkModel<T extends object = Record<string, unknown>> {
   findAll: jest.Mock<Promise<T[]>, [unknown?]>;
   bulkCreate: jest.Mock<Promise<unknown[]>, [unknown[], unknown?]>;
+  update: jest.Mock<Promise<[number]>, [unknown, unknown?]>;
 }
 
 describe('SeedService (Conflict-Aware Modular JSON Data)', () => {
@@ -18,6 +19,9 @@ describe('SeedService (Conflict-Aware Modular JSON Data)', () => {
     bulkCreate: jest
       .fn<Promise<unknown[]>, [unknown[], unknown?]>()
       .mockResolvedValue([]),
+    update: jest
+      .fn<Promise<[number]>, [unknown, unknown?]>()
+      .mockResolvedValue([1]),
   });
 
   function makeSequelize(mockTransaction = {}) {
@@ -45,6 +49,7 @@ describe('SeedService (Conflict-Aware Modular JSON Data)', () => {
     const favoriteModel = makeMockModel();
     const followModel = makeMockModel();
     const reportModel = makeMockModel();
+    const fileModel = makeMockModel();
 
     const service = new SeedService(
       sequelize,
@@ -59,11 +64,13 @@ describe('SeedService (Conflict-Aware Modular JSON Data)', () => {
       favoriteModel as never,
       followModel as never,
       reportModel as never,
+      fileModel as never,
     );
 
     const result = await service.seed();
 
     expect(result.seeded).toBe(true);
+    expect(fileModel.bulkCreate.mock.calls[0][0]).toHaveLength(19);
     expect(userModel.bulkCreate).toHaveBeenCalledWith(
       expect.arrayContaining([
         expect.objectContaining({
@@ -99,10 +106,14 @@ describe('SeedService (Conflict-Aware Modular JSON Data)', () => {
       {
         id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
         email: 'victor.khorn@student.itc.edu.kh',
+        avatarFileId: '99999999-9999-4999-8999-999999999101',
+        avatarUrl: '/api/v1/file/users/seed-user-001.jpg',
       },
       {
         id: '11111111-1111-4111-8111-111111111002',
         email: 'sophea.pich@example.com',
+        avatarFileId: null,
+        avatarUrl: null,
       },
     ];
     const existingCategories = [
@@ -112,8 +123,11 @@ describe('SeedService (Conflict-Aware Modular JSON Data)', () => {
       },
     ];
     const existingRecipes = [
-      { id: '44444444-4444-4444-8444-444444444001' },
-      { id: '44444444-4444-4444-8444-444444444002' },
+      {
+        id: '44444444-4444-4444-8444-444444444001',
+        imageFileId: '99999999-9999-4999-8999-999999999001',
+      },
+      { id: '44444444-4444-4444-8444-444444444002', imageFileId: null },
     ];
 
     const userModel = makeMockModel(existingUsers);
@@ -140,6 +154,14 @@ describe('SeedService (Conflict-Aware Modular JSON Data)', () => {
       },
     ]);
     const reportModel = makeMockModel();
+    const fileModel = makeMockModel([
+      {
+        id: '99999999-9999-4999-8999-999999999001',
+        filename: 'seed-food-001.jpg',
+        storagePath: 'foods/seed-food-001.jpg',
+        url: '/api/v1/file/foods/seed-food-001.jpg',
+      },
+    ]);
 
     const service = new SeedService(
       sequelize,
@@ -154,27 +176,42 @@ describe('SeedService (Conflict-Aware Modular JSON Data)', () => {
       favoriteModel as never,
       followModel as never,
       reportModel as never,
+      fileModel as never,
     );
 
     const result = await service.seed();
 
     expect(result.seeded).toBe(true);
-    // 2 existing users skipped, 2 missing users inserted
+    expect(result.skipped.files).toBe(1);
+    expect(result.inserted.files).toBe(18);
+    // 2 existing users skipped (1 backfilled avatar), 2 missing users inserted
     expect(result.skipped.users).toBe(2);
     expect(result.inserted.users).toBe(2);
     // 1 existing category skipped, 4 inserted
     expect(result.skipped.categories).toBe(1);
     expect(result.inserted.categories).toBe(4);
-    // 2 existing recipes skipped, 225 inserted; Victor's recipes remapped to existing DB UUID
+    // 2 existing recipes skipped (1 backfilled null imageFileId), 225 inserted; Victor's recipes remapped to existing DB UUID
     expect(result.skipped.recipes).toBe(2);
     expect(result.inserted.recipes).toBe(225);
+    expect(result.relinkedImages).toBe(2);
+    expect(recipeModel.update).toHaveBeenCalledWith(
+      { imageFileId: '99999999-9999-4999-8999-999999999002' },
+      {
+        where: { id: '44444444-4444-4444-8444-444444444002' },
+        transaction: mockTransaction,
+      },
+    );
     const insertedRecipes = recipeModel.bulkCreate.mock.calls[0][0] as Array<{
       authorId: string;
+      imageFileId: string | null;
     }>;
     expect(
       insertedRecipes.some(
         (r) => r.authorId === 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
       ),
+    ).toBe(true);
+    expect(
+      insertedRecipes.every((r) => 'imageFileId' in r && !('imageUrl' in r)),
     ).toBe(true);
     // Existing unique review & remapped follow were both skipped
     expect(result.skipped.reviews).toBe(1);
@@ -200,6 +237,7 @@ describe('SeedService (Conflict-Aware Modular JSON Data)', () => {
     const favoriteModel = makeMockModel(load('favorite.json'));
     const followModel = makeMockModel(load('follow.json'));
     const reportModel = makeMockModel(load('recipe-report.json'));
+    const fileModel = makeMockModel(load('file.json'));
 
     const service = new SeedService(
       sequelize,
@@ -214,6 +252,7 @@ describe('SeedService (Conflict-Aware Modular JSON Data)', () => {
       favoriteModel as never,
       followModel as never,
       reportModel as never,
+      fileModel as never,
     );
 
     const result = await service.seed();
@@ -221,6 +260,8 @@ describe('SeedService (Conflict-Aware Modular JSON Data)', () => {
     expect(result.seeded).toBe(false);
     expect(result.inserted.recipes).toBe(0);
     expect(result.skipped.recipes).toBe(227);
+    expect(result.skipped.files).toBe(19);
+    expect(fileModel.bulkCreate).not.toHaveBeenCalled();
     expect(userModel.bulkCreate).not.toHaveBeenCalled();
     expect(recipeModel.bulkCreate).not.toHaveBeenCalled();
   });

@@ -29,7 +29,7 @@ async function bootstrap() {
   const db = configService.get<DatabaseConfig>('database');
 
   logger.log(`Server running at ${url}`);
-  logger.log(`API v1 base: ${url}/api/v1/{auth,public,user,member,admin}`);
+  logger.log(`API v1 base: ${url}/api/v1/{auth,public,user,member,admin,file}`);
   if (db) {
     logger.log(
       `Database connected: ${db.dialect}://${db.username}@${db.host}:${db.port}/${db.database}`,

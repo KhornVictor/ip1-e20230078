@@ -14,6 +14,8 @@ export interface SanitizedUser {
   email: string;
   name: string;
   role: UserRole;
+  avatarFileId: string | null;
+  avatarUrl: string | null;
   createdAt: Date | string;
   updatedAt: Date | string;
 }
@@ -22,6 +24,8 @@ export interface SanitizedUserSummary {
   id: string;
   name: string;
   role: UserRole;
+  avatarFileId: string | null;
+  avatarUrl: string | null;
 }
 
 export interface NormalizedPagination {
@@ -58,6 +62,9 @@ export class SharedDataService {
     email: string;
     name: string;
     role: UserRole;
+    avatarFileId?: string | null;
+    avatarUrl?: string | null;
+    avatarFile?: { url?: string | null } | null;
     createdAt: Date | string;
     updatedAt: Date | string;
   }): SanitizedUser {
@@ -66,6 +73,8 @@ export class SharedDataService {
       email: user.email,
       name: user.name,
       role: user.role,
+      avatarFileId: user.avatarFileId ?? null,
+      avatarUrl: user.avatarFile?.url ?? user.avatarUrl ?? null,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     };
@@ -75,11 +84,16 @@ export class SharedDataService {
     id: string;
     name: string;
     role: UserRole;
+    avatarFileId?: string | null;
+    avatarUrl?: string | null;
+    avatarFile?: { url?: string | null } | null;
   }): SanitizedUserSummary {
     return {
       id: user.id,
       name: user.name,
       role: user.role,
+      avatarFileId: user.avatarFileId ?? null,
+      avatarUrl: user.avatarFile?.url ?? user.avatarUrl ?? null,
     };
   }
 

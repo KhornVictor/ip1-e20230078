@@ -1,9 +1,12 @@
+import { BadRequestException } from '@nestjs/common';
 import {
   Difficulty,
+  FileCategory,
   RecipeStatus,
   UserRole,
 } from '../common/enums/domain.enums';
 import type { CategoriesRepository } from '../repositories/categories.repository';
+import type { FilesRepository } from '../repositories/files.repository';
 import type { RecipesRepository } from '../repositories/recipes.repository';
 import type { TagsRepository } from '../repositories/tags.repository';
 import type { RecipeModel } from '../resources/database/models/recipe.model';
@@ -160,5 +163,109 @@ describe('RecipesService Public vs Authenticated Access', () => {
     expect(allAtOnce.data).toHaveLength(25);
     expect(allAtOnce.meta?.totalItems).toBe(25);
     expect(allAtOnce.meta?.hasNext).toBe(false);
+  });
+
+  it('links imageFileId from files table on recipe creation and rejects non-food file categories', async () => {
+    const foodFile = {
+      id: '55555555-5555-4555-8555-555555555555',
+      category: FileCategory.FOODS,
+      url: '/api/v1/file/foods/dish.png',
+      uploadedById: '22222222-2222-4222-8222-222222222222',
+    };
+    const userAvatarFile = {
+      id: '66666666-6666-4666-8666-666666666666',
+      category: FileCategory.USERS,
+      url: '/api/v1/file/users/avatar.png',
+      uploadedById: '22222222-2222-4222-8222-222222222222',
+    };
+
+    const createdRecipe = {
+      id: '77777777-7777-4777-8777-777777777777',
+      title: 'Khmer Salad',
+      description: null,
+      cookingTimeMinutes: 15,
+      difficulty: Difficulty.EASY,
+      imageFileId: foodFile.id,
+      imageFile: foodFile,
+      status: RecipeStatus.PUBLISHED,
+      categoryId: '11111111-1111-4111-8111-111111111111',
+      authorId: '22222222-2222-4222-8222-222222222222',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      ingredients: [],
+      steps: [],
+      tags: [],
+    };
+
+    const createWithRelations = jest.fn().mockResolvedValue(createdRecipe);
+    const service = new RecipesService(
+      {
+        createWithRelations,
+        findDetailById: jest.fn().mockResolvedValue(createdRecipe),
+        getAggregateStats: jest.fn().mockResolvedValue(new Map()),
+        isRecipeFavoritedByUser: jest.fn().mockResolvedValue(false),
+      } as unknown as RecipesRepository,
+      {
+        findById: jest.fn().mockResolvedValue({
+          id: '11111111-1111-4111-8111-111111111111',
+          name: 'Salads',
+        }),
+      } as unknown as CategoriesRepository,
+      {
+        findByIds: jest.fn().mockResolvedValue([]),
+      } as unknown as TagsRepository,
+      sharedDataService,
+      {
+        findById: jest.fn((id: string) => {
+          if (id === foodFile.id) return Promise.resolve(foodFile);
+          if (id === userAvatarFile.id) return Promise.resolve(userAvatarFile);
+          return Promise.resolve(null);
+        }),
+        findByUrl: jest.fn().mockResolvedValue(null),
+      } as unknown as FilesRepository,
+    );
+
+    const memberActor = {
+      id: '22222222-2222-4222-8222-222222222222',
+      email: 'member@cookshare.test',
+      name: 'Member',
+      role: UserRole.MEMBER,
+    };
+
+    const result = await service.create(
+      {
+        title: 'Khmer Salad',
+        cookingTimeMinutes: 15,
+        difficulty: Difficulty.EASY,
+        imageFileId: foodFile.id,
+        categoryId: '11111111-1111-4111-8111-111111111111',
+        ingredients: [{ name: 'Lime', quantity: 1, unit: 'pc' }],
+        steps: [{ instruction: 'Toss well.' }],
+      },
+      memberActor,
+    );
+
+    expect(createWithRelations).toHaveBeenCalledWith(
+      expect.objectContaining({
+        imageFileId: foodFile.id,
+      }),
+    );
+    expect(result.imageFileId).toBe(foodFile.id);
+    expect(result.imageUrl).toBe(foodFile.url);
+
+    await expect(
+      service.create(
+        {
+          title: 'Wrong Image Type',
+          cookingTimeMinutes: 10,
+          difficulty: Difficulty.EASY,
+          imageFileId: userAvatarFile.id,
+          categoryId: '11111111-1111-4111-8111-111111111111',
+          ingredients: [{ name: 'Lime', quantity: 1, unit: 'pc' }],
+          steps: [{ instruction: 'Toss well.' }],
+        },
+        memberActor,
+      ),
+    ).rejects.toThrow(BadRequestException);
   });
 });

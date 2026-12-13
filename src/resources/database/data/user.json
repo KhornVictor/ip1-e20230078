@@ -4,27 +4,35 @@
     "email": "victor.khorn@student.itc.edu.kh",
     "name": "Victor Khorn",
     "password": "CookShare123!",
-    "role": "MEMBER"
+    "role": "MEMBER",
+    "avatarFileId": "99999999-9999-4999-8999-999999999101",
+    "avatarUrl": "/api/v1/file/users/seed-user-001.jpg"
   },
   {
     "id": "11111111-1111-4111-8111-111111111002",
     "email": "sophea.pich@example.com",
     "name": "Sophea Pich",
     "password": "CookShare123!",
-    "role": "MEMBER"
+    "role": "MEMBER",
+    "avatarFileId": "99999999-9999-4999-8999-999999999102",
+    "avatarUrl": "/api/v1/file/users/seed-user-002.jpg"
   },
   {
     "id": "11111111-1111-4111-8111-111111111003",
     "email": "moderator@cookshare.itc.kh",
     "name": "Dara Chan",
     "password": "CookShare123!",
-    "role": "ADMIN"
+    "role": "ADMIN",
+    "avatarFileId": "99999999-9999-4999-8999-999999999103",
+    "avatarUrl": "/api/v1/file/users/seed-user-003.jpg"
   },
   {
     "id": "11111111-1111-4111-8111-111111111004",
     "email": "user@cookshare.itc.kh",
     "name": "Sokha Lim",
     "password": "CookShare123!",
-    "role": "USER"
+    "role": "USER",
+    "avatarFileId": "99999999-9999-4999-8999-999999999104",
+    "avatarUrl": "/api/v1/file/users/seed-user-004.jpg"
   }
 ]

@@ -1,3 +1,4 @@
+import { FileModel } from './file.model';
 import { UserModel } from './user.model';
 import { CategoryModel } from './category.model';
 import { TagModel } from './tag.model';
@@ -12,6 +13,7 @@ import { RecipeReportModel } from './recipe-report.model';
 import { RefreshTokenModel } from './refresh-token.model';
 
 export const SEQUELIZE_MODELS = [
+  FileModel,
   UserModel,
   CategoryModel,
   TagModel,
@@ -27,6 +29,7 @@ export const SEQUELIZE_MODELS = [
 ];
 
 export {
+  FileModel,
   UserModel,
   CategoryModel,
   TagModel,

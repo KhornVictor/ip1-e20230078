@@ -34,6 +34,8 @@ interface AuthUserRecord {
   email: string;
   name: string;
   role: UserRole;
+  avatarFileId?: string | null;
+  avatarUrl?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }

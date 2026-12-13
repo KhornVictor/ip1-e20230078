@@ -1,6 +1,7 @@
 export * from './auth.service';
 export * from './categories.service';
 export * from './favorites.service';
+export * from './files.service';
 export * from './follows.service';
 export * from './recipes.service';
 export * from './reports.service';

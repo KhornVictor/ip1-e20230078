@@ -5,6 +5,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsUUID,
   Max,
   MaxLength,
   Min,
@@ -21,6 +22,15 @@ export class UpdateProfileDto {
   @IsNotEmpty({ message: 'Name is required' })
   @MaxLength(120)
   name: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  avatarUrl?: string | null;
+
+  @IsOptional()
+  @IsUUID('all', { message: 'avatarFileId must be a valid UUID' })
+  avatarFileId?: string | null;
 }
 
 export class QueryUsersDto {

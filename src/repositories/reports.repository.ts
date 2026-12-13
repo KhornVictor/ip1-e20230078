@@ -34,7 +34,14 @@ export class ReportsRepository extends BaseRepository<RecipeReportModel> {
         },
         {
           model: UserModel,
-          attributes: ['id', 'name', 'email', 'role'],
+          attributes: [
+            'id',
+            'name',
+            'email',
+            'role',
+            'avatarUrl',
+            'avatarFileId',
+          ],
         },
       ],
       order: [['createdAt', 'DESC']],
@@ -52,7 +59,14 @@ export class ReportsRepository extends BaseRepository<RecipeReportModel> {
         },
         {
           model: UserModel,
-          attributes: ['id', 'name', 'email', 'role'],
+          attributes: [
+            'id',
+            'name',
+            'email',
+            'role',
+            'avatarUrl',
+            'avatarFileId',
+          ],
         },
       ],
     });

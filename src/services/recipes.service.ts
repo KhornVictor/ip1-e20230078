@@ -1,15 +1,25 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  Optional,
+} from '@nestjs/common';
 import type {
   CreateRecipeDto,
   QueryRecipesDto,
   UpdateRecipeDto,
   UpdateRecipeStatusDto,
 } from '../common/dto/recipe.dto';
-import { RecipeStatus, UserRole } from '../common/enums/domain.enums';
+import {
+  FileCategory,
+  RecipeStatus,
+  UserRole,
+} from '../common/enums/domain.enums';
 import { toPaginatedEnvelope } from '../common/helper/response-structure.helper';
 import type { ControllerResponseEnvelope } from '../common/interfaces/api-response.interface';
 import type { AuthenticatedUser } from '../common/interfaces/auth-request.interface';
 import { CategoriesRepository } from '../repositories/categories.repository';
+import { FilesRepository } from '../repositories/files.repository';
 import {
   RecipesRepository,
   type RecipeAggregateStats,
@@ -30,6 +40,7 @@ export interface CleanRecipeView {
   description: string | null;
   cookingTimeMinutes: number;
   difficulty: string;
+  imageFileId: string | null;
   imageUrl: string | null;
   status: RecipeStatus;
   categoryId: string;
@@ -59,6 +70,7 @@ export class RecipesService {
     private readonly categoriesRepository: CategoriesRepository,
     private readonly tagsRepository: TagsRepository,
     private readonly sharedDataService: SharedDataService,
+    @Optional() private readonly filesRepository?: FilesRepository,
   ) {}
 
   async findAll(
@@ -180,13 +192,17 @@ export class RecipesService {
     const uniqueTagIds = await this.validateAndDeduplicateTags(
       dto.tagIds ?? [],
     );
+    const resolvedImageFileId = await this.resolveRecipeImageFileId(
+      dto.imageFileId,
+      actor,
+    );
 
     const created = await this.recipesRepository.createWithRelations({
       title: this.sharedDataService.cleanText(dto.title),
       description: this.sharedDataService.cleanOptionalText(dto.description),
       cookingTimeMinutes: dto.cookingTimeMinutes,
       difficulty: dto.difficulty,
-      imageUrl: this.sharedDataService.cleanOptionalText(dto.imageUrl),
+      imageFileId: resolvedImageFileId ?? null,
       categoryId: dto.categoryId,
       authorId: actor.id,
       ingredients: dto.ingredients.map((item) => ({
@@ -229,6 +245,10 @@ export class RecipesService {
       dto.tagIds !== undefined
         ? await this.validateAndDeduplicateTags(dto.tagIds)
         : undefined;
+    const resolvedImageFileId = await this.resolveRecipeImageFileId(
+      dto.imageFileId,
+      actor,
+    );
 
     await this.recipesRepository.updateWithRelations(recipe, {
       title:
@@ -241,10 +261,7 @@ export class RecipesService {
           : undefined,
       cookingTimeMinutes: dto.cookingTimeMinutes,
       difficulty: dto.difficulty,
-      imageUrl:
-        dto.imageUrl !== undefined
-          ? this.sharedDataService.cleanOptionalText(dto.imageUrl)
-          : undefined,
+      imageFileId: resolvedImageFileId,
       categoryId: dto.categoryId,
       ingredients: dto.ingredients?.map((item) => ({
         name: this.sharedDataService.cleanText(item.name),
@@ -298,6 +315,45 @@ export class RecipesService {
     return { deleted: true, id: recipe.id };
   }
 
+  private async resolveRecipeImageFileId(
+    imageFileId: string | null | undefined,
+    actor: AuthenticatedUser,
+  ): Promise<string | null | undefined> {
+    if (imageFileId === undefined) {
+      return undefined;
+    }
+
+    if (imageFileId === null) {
+      return null;
+    }
+
+    if (!this.filesRepository) {
+      throw new BadRequestException('File repository is unavailable');
+    }
+
+    const file = this.sharedDataService.ensureExists(
+      await this.filesRepository.findById(imageFileId),
+      'File',
+      imageFileId,
+    );
+    if (file.category !== FileCategory.FOODS) {
+      throw new BadRequestException(
+        'imageFileId must reference a food image file',
+      );
+    }
+    if (
+      file.uploadedById &&
+      file.uploadedById !== actor.id &&
+      actor.role !== UserRole.ADMIN
+    ) {
+      throw new ForbiddenException(
+        'You can only link food images you uploaded',
+      );
+    }
+
+    return file.id;
+  }
+
   private async ensureCategoryExists(categoryId: string): Promise<void> {
     const category = await this.categoriesRepository.findById(categoryId);
     if (!category) {
@@ -340,7 +396,8 @@ export class RecipesService {
       description: recipe.description,
       cookingTimeMinutes: recipe.cookingTimeMinutes,
       difficulty: recipe.difficulty,
-      imageUrl: recipe.imageUrl,
+      imageFileId: recipe.imageFileId ?? null,
+      imageUrl: recipe.imageFile?.url ?? null,
       status: recipe.status,
       categoryId: recipe.categoryId,
       authorId: recipe.authorId,

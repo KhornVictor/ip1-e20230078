@@ -1,6 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 import { CategoriesRepository } from './categories.repository';
 import { FavoritesRepository } from './favorites.repository';
+import { FilesRepository } from './files.repository';
 import { FollowsRepository } from './follows.repository';
 import { RecipesRepository } from './recipes.repository';
 import { RefreshTokensRepository } from './refresh-tokens.repository';
@@ -19,6 +20,7 @@ const ALL_REPOSITORIES = [
   FavoritesRepository,
   FollowsRepository,
   ReportsRepository,
+  FilesRepository,
 ];
 
 @Global()

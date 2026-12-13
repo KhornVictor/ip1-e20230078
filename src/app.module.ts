@@ -30,6 +30,7 @@ import { MemberModule } from './resources/r2-member/member.module';
 import { UserModule } from './resources/r3-user/user.module';
 import { PublicModule } from './resources/r4-public/public.module';
 import { AuthModule } from './resources/r5-auth/auth.module';
+import { FileModule } from './resources/r6-file/file.module';
 import { ServicesModule } from './services/services.module';
 
 @Module({
@@ -47,6 +48,7 @@ import { ServicesModule } from './services/services.module';
     UserModule,
     PublicModule,
     AuthModule,
+    FileModule,
     RouterModule.register(appRoutes),
   ],
   controllers: [AppController, HealthController],

@@ -16,6 +16,9 @@ import {
 import { Test, TestingModule } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
 import { randomUUID } from 'crypto';
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 import { AppController } from '../src/app.controller';
@@ -23,6 +26,7 @@ import { appRoutes } from '../src/app.routes';
 import { AppService } from '../src/app.service';
 import {
   Difficulty,
+  FileCategory,
   RecipeStatus,
   ReportStatus,
   UserRole,
@@ -40,6 +44,7 @@ import { HealthController } from '../src/controllers/health.controller';
 import {
   CategoriesRepository,
   FavoritesRepository,
+  FilesRepository,
   FollowsRepository,
   RecipesRepository,
   RefreshTokensRepository,
@@ -57,6 +62,7 @@ import { MemberModule } from '../src/resources/r2-member/member.module';
 import { UserModule } from '../src/resources/r3-user/user.module';
 import { PublicModule } from '../src/resources/r4-public/public.module';
 import { AuthModule } from '../src/resources/r5-auth/auth.module';
+import { FileModule } from '../src/resources/r6-file/file.module';
 import { ServicesModule } from '../src/services';
 
 interface MemUser {
@@ -65,6 +71,8 @@ interface MemUser {
   name: string;
   passwordHash: string;
   role: UserRole;
+  avatarFileId: string | null;
+  avatarUrl: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -83,10 +91,23 @@ interface MemRecipe {
   description: string | null;
   cookingTimeMinutes: number;
   difficulty: Difficulty;
-  imageUrl: string | null;
+  imageFileId: string | null;
   status: RecipeStatus;
   categoryId: string;
   authorId: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+interface MemFile {
+  id: string;
+  category: FileCategory;
+  filename: string;
+  originalName: string;
+  mimetype: string;
+  size: number;
+  storagePath: string;
+  url: string;
+  uploadedById: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -105,10 +126,11 @@ interface MemStep {
 }
 interface MemReview {
   id: string;
-  rating: number;
+  rating: number | null;
   comment: string | null;
   userId: string;
   recipeId: string;
+  parentId: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -142,6 +164,7 @@ interface MemRefreshToken {
 }
 
 function createInMemoryStore() {
+  const files: MemFile[] = [];
   const users: MemUser[] = [];
   const categories: MemCategory[] = [];
   const tags: MemTag[] = [];
@@ -170,6 +193,8 @@ function createInMemoryStore() {
       const row: MemUser = {
         id: randomUUID(),
         ...data,
+        avatarFileId: null,
+        avatarUrl: null,
         createdAt: now,
         updatedAt: now,
       };
@@ -259,8 +284,41 @@ function createInMemoryStore() {
     },
   };
 
+  const filesRepo = {
+    create: (
+      data: Omit<MemFile, 'createdAt' | 'updatedAt'> & { id?: string },
+    ) => {
+      const now = new Date();
+      const row: MemFile = {
+        ...data,
+        id: data.id ?? randomUUID(),
+        createdAt: now,
+        updatedAt: now,
+      };
+      files.push(row);
+      return Promise.resolve(row);
+    },
+    findById: (id: string) =>
+      Promise.resolve(files.find((f) => f.id === id) ?? null),
+    findByCategoryAndFilename: (category: FileCategory, filename: string) =>
+      Promise.resolve(
+        files.find((f) => f.category === category && f.filename === filename) ??
+          null,
+      ),
+    findByUrl: (url: string) =>
+      Promise.resolve(files.find((f) => f.url === url) ?? null),
+    deleteWhere: ({ id }: { id: string }) => {
+      const idx = files.findIndex((f) => f.id === id);
+      if (idx >= 0) files.splice(idx, 1);
+      return Promise.resolve(idx >= 0 ? 1 : 0);
+    },
+  };
+
   const hydrateRecipe = (r: MemRecipe) => ({
     ...r,
+    imageFile: r.imageFileId
+      ? (files.find((f) => f.id === r.imageFileId) ?? null)
+      : null,
     author: users.find((u) => u.id === r.authorId),
     category: categories.find((c) => c.id === r.categoryId),
     ingredients: ingredients.filter((i) => i.recipeId === r.id),
@@ -276,11 +334,17 @@ function createInMemoryStore() {
   const getAggregateStats = (recipeIds: string[]) => {
     const map = new Map<string, RecipeAggregateStats>();
     for (const id of recipeIds) {
-      const recReviews = reviews.filter((rev) => rev.recipeId === id);
+      const recReviews = reviews.filter(
+        (rev) =>
+          rev.recipeId === id &&
+          rev.parentId === null &&
+          typeof rev.rating === 'number',
+      );
       const avg = recReviews.length
         ? Number(
             (
-              recReviews.reduce((s, r) => s + r.rating, 0) / recReviews.length
+              recReviews.reduce((s, r) => s + Number(r.rating ?? 0), 0) /
+              recReviews.length
             ).toFixed(2),
           )
         : 0;
@@ -391,7 +455,7 @@ function createInMemoryStore() {
         description: data.description,
         cookingTimeMinutes: data.cookingTimeMinutes,
         difficulty: data.difficulty,
-        imageUrl: data.imageUrl,
+        imageFileId: data.imageFileId ?? null,
         status: RecipeStatus.PUBLISHED,
         categoryId: data.categoryId,
         authorId: data.authorId,
@@ -416,7 +480,7 @@ function createInMemoryStore() {
       if (data.cookingTimeMinutes !== undefined)
         recipe.cookingTimeMinutes = data.cookingTimeMinutes;
       if (data.difficulty !== undefined) recipe.difficulty = data.difficulty;
-      if (data.imageUrl !== undefined) recipe.imageUrl = data.imageUrl;
+      if (data.imageFileId !== undefined) recipe.imageFileId = data.imageFileId;
       if (data.categoryId !== undefined) recipe.categoryId = data.categoryId;
       recipe.updatedAt = new Date();
 
@@ -467,6 +531,14 @@ function createInMemoryStore() {
             user: users.find((u) => u.id === r.userId),
           })),
       ),
+    findByIdWithUser: (id: string) => {
+      const found = reviews.find((r) => r.id === id);
+      return Promise.resolve(
+        found
+          ? { ...found, user: users.find((u) => u.id === found.userId) }
+          : null,
+      );
+    },
     findByUserAndRecipe: (userId: string, recipeId: string) => {
       const found = reviews.find(
         (r) => r.userId === userId && r.recipeId === recipeId,
@@ -480,15 +552,20 @@ function createInMemoryStore() {
     findById: (id: string) =>
       Promise.resolve(reviews.find((r) => r.id === id) ?? null),
     create: (data: {
-      rating: number;
+      rating: number | null;
       comment: string | null;
       userId: string;
       recipeId: string;
+      parentId?: string | null;
     }) => {
       const now = new Date();
       const row: MemReview = {
         id: randomUUID(),
-        ...data,
+        rating: data.rating ?? null,
+        comment: data.comment,
+        userId: data.userId,
+        recipeId: data.recipeId,
+        parentId: data.parentId ?? null,
         createdAt: now,
         updatedAt: now,
       };
@@ -501,9 +578,29 @@ function createInMemoryStore() {
       return Promise.resolve(target);
     },
     deleteWhere: ({ id }: { id: string }) => {
-      const idx = reviews.findIndex((r) => r.id === id);
-      if (idx >= 0) reviews.splice(idx, 1);
-      return Promise.resolve(idx >= 0 ? 1 : 0);
+      const idsToDelete = new Set<string>([id]);
+      let added = true;
+      while (added) {
+        added = false;
+        for (const r of reviews) {
+          if (
+            r.parentId &&
+            idsToDelete.has(r.parentId) &&
+            !idsToDelete.has(r.id)
+          ) {
+            idsToDelete.add(r.id);
+            added = true;
+          }
+        }
+      }
+      let deletedCount = 0;
+      for (let i = reviews.length - 1; i >= 0; i--) {
+        if (idsToDelete.has(reviews[i].id)) {
+          reviews.splice(i, 1);
+          deletedCount += 1;
+        }
+      }
+      return Promise.resolve(deletedCount);
     },
   };
 
@@ -714,8 +811,10 @@ function createInMemoryStore() {
   };
 
   return {
+    files,
     users,
     refreshTokens,
+    filesRepo,
     usersRepo,
     refreshTokensRepo,
     categoriesRepo,
@@ -740,11 +839,19 @@ describe('CookShare 4-Role API Full Flowchart Pipeline (e2e)', () => {
   let recipeId: string;
   let reviewId: string;
   let reportId: string;
+  let tempUploadDir: string;
+  let previousUploadDir: string | undefined;
 
   beforeAll(async () => {
+    previousUploadDir = process.env.UPLOAD_DIR;
+    tempUploadDir = await fs.promises.mkdtemp(
+      path.join(os.tmpdir(), 'cookshare-files-e2e-'),
+    );
+    process.env.UPLOAD_DIR = tempUploadDir;
     store = createInMemoryStore();
 
     const mockRepositories = [
+      { provide: FilesRepository, useValue: store.filesRepo },
       { provide: UsersRepository, useValue: store.usersRepo },
       { provide: RefreshTokensRepository, useValue: store.refreshTokensRepo },
       { provide: CategoriesRepository, useValue: store.categoriesRepo },
@@ -773,6 +880,7 @@ describe('CookShare 4-Role API Full Flowchart Pipeline (e2e)', () => {
         UserModule,
         PublicModule,
         AuthModule,
+        FileModule,
         RouterModule.register(appRoutes),
       ],
       controllers: [AppController, HealthController],
@@ -806,6 +914,14 @@ describe('CookShare 4-Role API Full Flowchart Pipeline (e2e)', () => {
   afterAll(async () => {
     if (app) {
       await app.close();
+    }
+    if (previousUploadDir === undefined) {
+      delete process.env.UPLOAD_DIR;
+    } else {
+      process.env.UPLOAD_DIR = previousUploadDir;
+    }
+    if (tempUploadDir) {
+      await fs.promises.rm(tempUploadDir, { recursive: true, force: true });
     }
   });
 
@@ -1075,16 +1191,84 @@ describe('CookShare 4-Role API Full Flowchart Pipeline (e2e)', () => {
       .expect(201);
     reviewId = (rev1.body as { data: { id: string } }).data.id;
 
-    const revUpsert = await request(app.getHttpServer())
+    // Same user can post more than one comment/review on the same recipe
+    const rev2 = await request(app.getHttpServer())
       .post(`/api/v1/user/recipes/${recipeId}/reviews`)
       .set('Authorization', `Bearer ${authUserToken}`)
-      .send({ rating: 5, comment: 'Updated rating!' })
+      .send({ rating: 5, comment: 'Made it again and loved it!' })
       .expect(201);
-    const revUpsertBody = revUpsert.body as {
-      data: { id: string; rating: number };
+    const rev2Body = rev2.body as {
+      data: { id: string; rating: number | null; parentId: string | null };
     };
-    expect(revUpsertBody.data.id).toBe(reviewId);
-    expect(revUpsertBody.data.rating).toBe(5);
+    expect(rev2Body.data.id).not.toBe(reviewId);
+    expect(rev2Body.data.rating).toBe(5);
+    expect(rev2Body.data.parentId).toBeNull();
+
+    // Reply to a comment using unary parentId (rating omitted/null)
+    const reply1 = await request(app.getHttpServer())
+      .post(`/api/v1/user/recipes/${recipeId}/reviews`)
+      .set('Authorization', `Bearer ${memberToken}`)
+      .send({
+        rating: null,
+        comment: 'Glad you enjoyed it!',
+        parentId: reviewId,
+      })
+      .expect(201);
+    const reply1Id = (
+      reply1.body as {
+        data: { id: string; parentId: string | null; rating: number | null };
+      }
+    ).data.id;
+    expect(
+      (reply1.body as { data: { parentId: string | null } }).data.parentId,
+    ).toBe(reviewId);
+    expect(
+      (reply1.body as { data: { rating: number | null } }).data.rating,
+    ).toBeNull();
+
+    // Nested reply to a reply via /:parentId/replies
+    const nestedReply = await request(app.getHttpServer())
+      .post(`/api/v1/user/recipes/${recipeId}/reviews/${reply1Id}/replies`)
+      .set('Authorization', `Bearer ${authUserToken}`)
+      .send({ comment: 'Thanks for sharing the recipe!' })
+      .expect(201);
+    expect(
+      (nestedReply.body as { data: { parentId: string | null } }).data.parentId,
+    ).toBe(reply1Id);
+
+    // Public reviews endpoint returns nested unary tree and accurate rating average (4+5)/2 = 4.5
+    const reviewsTreeRes = await request(app.getHttpServer())
+      .get(`/api/v1/public/recipes/${recipeId}/reviews`)
+      .expect(200);
+    const reviewsTreeBody = reviewsTreeRes.body as {
+      data: {
+        averageRating: number;
+        reviewCount: number;
+        commentCount: number;
+        items: Array<{
+          id: string;
+          replies: Array<{ id: string; replies: Array<{ id: string }> }>;
+        }>;
+      };
+    };
+    expect(reviewsTreeBody.data.averageRating).toBe(4.5);
+    expect(reviewsTreeBody.data.reviewCount).toBe(2);
+    expect(reviewsTreeBody.data.commentCount).toBe(4);
+    const firstThread = reviewsTreeBody.data.items.find(
+      (item) => item.id === reviewId,
+    );
+    expect(firstThread?.replies).toHaveLength(1);
+    expect(firstThread?.replies[0].replies).toHaveLength(1);
+
+    // Non-owner cannot delete someone else's comment; owner can delete their own
+    await request(app.getHttpServer())
+      .delete(`/api/v1/user/recipes/${recipeId}/reviews/${reply1Id}`)
+      .set('Authorization', `Bearer ${authUserToken}`)
+      .expect(403);
+    await request(app.getHttpServer())
+      .delete(`/api/v1/user/recipes/${recipeId}/reviews/${reply1Id}`)
+      .set('Authorization', `Bearer ${memberToken}`)
+      .expect(200);
 
     const fav = await request(app.getHttpServer())
       .post(`/api/v1/user/recipes/${recipeId}/favorite`)
@@ -1263,7 +1447,7 @@ describe('CookShare 4-Role API Full Flowchart Pipeline (e2e)', () => {
         description: `Sample description ${i}`,
         cookingTimeMinutes: 10 + i,
         difficulty: Difficulty.EASY,
-        imageUrl: null,
+        imageFileId: null,
         categoryId,
         authorId,
         ingredients: [{ name: 'Salt', quantity: 1, unit: 'tsp' }],
@@ -1307,5 +1491,220 @@ describe('CookShare 4-Role API Full Flowchart Pipeline (e2e)', () => {
     expect(authAllBody.data.length).toBeGreaterThan(12);
     expect(authAllBody.meta.totalItems).toBeGreaterThan(12);
     expect(authAllBody.meta.limit).toBe(30);
+  });
+
+  it('File resource (/api/v1/file/*) uploads/serves user avatars and food recipe images with RBAC & signature checks', async () => {
+    const pngBytes = Buffer.from([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
+    ]);
+    const jpgBytes = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]);
+
+    // Unauthenticated uploads rejected with 401
+    await request(app.getHttpServer())
+      .post('/api/v1/file/user')
+      .attach('file', pngBytes, {
+        filename: 'avatar.png',
+        contentType: 'image/png',
+      })
+      .expect(401);
+
+    // USER role blocked from uploading food images (403)
+    await request(app.getHttpServer())
+      .post('/api/v1/file/food')
+      .set('Authorization', `Bearer ${authUserToken}`)
+      .attach('file', jpgBytes, {
+        filename: 'food.jpg',
+        contentType: 'image/jpeg',
+      })
+      .expect(403);
+
+    // Spoofed file content rejected with 400
+    await request(app.getHttpServer())
+      .post('/api/v1/file/food')
+      .set('Authorization', `Bearer ${memberToken}`)
+      .attach('file', Buffer.from('not-an-image'), {
+        filename: 'fake.png',
+        contentType: 'image/png',
+      })
+      .expect(400);
+
+    // Authenticated USER uploads avatar image (accepts "file" or "image" form fields)
+    const userUploadRes = await request(app.getHttpServer())
+      .post('/api/v1/file/user')
+      .set('Authorization', `Bearer ${authUserToken}`)
+      .attach('file', pngBytes, {
+        filename: 'avatar.png',
+        contentType: 'image/png',
+      })
+      .expect(200);
+
+    const userUploadBody = userUploadRes.body as {
+      data: {
+        file: { id: string; filename: string; url: string };
+        user: { avatarFileId: string | null; avatarUrl: string | null };
+      };
+    };
+    expect(userUploadBody.data.file.id).toBeDefined();
+    expect(userUploadBody.data.file.url).toMatch(
+      /^\/api\/v1\/file\/users\/.+\.png$/,
+    );
+    expect(userUploadBody.data.user.avatarFileId).toBe(
+      userUploadBody.data.file.id,
+    );
+    expect(userUploadBody.data.user.avatarUrl).toBe(
+      userUploadBody.data.file.url,
+    );
+
+    // Uploaded user avatar is publicly readable via filename or DB file id
+    const avatarRes = await request(app.getHttpServer())
+      .get(userUploadBody.data.file.url)
+      .expect(200);
+    expect(avatarRes.headers['content-type']).toContain('image/png');
+    expect(Buffer.compare(avatarRes.body as Buffer, pngBytes)).toBe(0);
+
+    const avatarByIdRes = await request(app.getHttpServer())
+      .get(`/api/v1/file/id/${userUploadBody.data.file.id}`)
+      .expect(200);
+    expect(avatarByIdRes.headers['content-type']).toContain('image/png');
+
+    const metaRes = await request(app.getHttpServer())
+      .get(`/api/v1/file/meta/${userUploadBody.data.file.id}`)
+      .expect(200);
+    expect(
+      (metaRes.body as { data: { id: string; category: string } }).data,
+    ).toEqual(
+      expect.objectContaining({
+        id: userUploadBody.data.file.id,
+        category: FileCategory.USERS,
+      }),
+    );
+
+    // Removing user avatar clears DB file reference & deletes file on disk
+    const removedAvatarRes = await request(app.getHttpServer())
+      .delete('/api/v1/file/user')
+      .set('Authorization', `Bearer ${authUserToken}`)
+      .expect(200);
+    expect(
+      (
+        removedAvatarRes.body as {
+          data: { avatarFileId: string | null; avatarUrl: string | null };
+        }
+      ).data,
+    ).toEqual(
+      expect.objectContaining({
+        avatarFileId: null,
+        avatarUrl: null,
+      }),
+    );
+    await request(app.getHttpServer())
+      .get(userUploadBody.data.file.url)
+      .expect(404);
+
+    // MEMBER uploads food image directly to an owned recipe & non-owner MEMBER is blocked (403)
+    await request(app.getHttpServer())
+      .post(`/api/v1/file/food/${recipeId}`)
+      .set('Authorization', `Bearer ${secondMemberToken}`)
+      .attach('image', jpgBytes, {
+        filename: 'dish.jpg',
+        contentType: 'image/jpeg',
+      })
+      .expect(403);
+
+    const recipeUploadRes = await request(app.getHttpServer())
+      .post(`/api/v1/file/food/${recipeId}`)
+      .set('Authorization', `Bearer ${memberToken}`)
+      .attach('image', jpgBytes, {
+        filename: 'dish.jpg',
+        contentType: 'image/jpeg',
+      })
+      .expect(200);
+
+    const recipeUploadBody = recipeUploadRes.body as {
+      data: {
+        file: { id: string; url: string };
+        recipeId: string;
+        imageFileId: string;
+        imageUrl: string;
+      };
+    };
+    expect(recipeUploadBody.data.recipeId).toBe(recipeId);
+    expect(recipeUploadBody.data.imageFileId).toBe(
+      recipeUploadBody.data.file.id,
+    );
+    expect(recipeUploadBody.data.imageUrl).toMatch(
+      /^\/api\/v1\/file\/foods\/.+\.jpg$/,
+    );
+
+    // Uploaded food image is publicly readable
+    const foodGetRes = await request(app.getHttpServer())
+      .get(recipeUploadBody.data.imageUrl)
+      .expect(200);
+    expect(foodGetRes.headers['content-type']).toContain('image/jpeg');
+
+    // Standalone food upload returns file id & url, then recipe creation references imageFileId
+    const standaloneFoodRes = await request(app.getHttpServer())
+      .post('/api/v1/file/food')
+      .set('Authorization', `Bearer ${memberToken}`)
+      .attach('file', pngBytes, {
+        filename: 'draft.png',
+        contentType: 'image/png',
+      })
+      .expect(201);
+    const standaloneBody = standaloneFoodRes.body as {
+      data: { id: string; url: string };
+    };
+    expect(standaloneBody.data.url).toMatch(
+      /^\/api\/v1\/file\/foods\/.+\.png$/,
+    );
+
+    const linkedRecipeRes = await request(app.getHttpServer())
+      .post('/api/v1/member/recipes')
+      .set('Authorization', `Bearer ${memberToken}`)
+      .send({
+        title: 'Referenced File Dish',
+        cookingTimeMinutes: 20,
+        difficulty: 'EASY',
+        imageFileId: standaloneBody.data.id,
+        categoryId,
+        ingredients: [{ name: 'Rice', quantity: 2, unit: 'cups' }],
+        steps: [{ instruction: 'Steam nicely.' }],
+      })
+      .expect(201);
+    expect(
+      (
+        linkedRecipeRes.body as {
+          data: { imageFileId: string | null; imageUrl: string | null };
+        }
+      ).data,
+    ).toEqual(
+      expect.objectContaining({
+        imageFileId: standaloneBody.data.id,
+        imageUrl: standaloneBody.data.url,
+      }),
+    );
+
+    // Raw imageUrl on recipe creation is rejected (recipes store imageFileId only)
+    await request(app.getHttpServer())
+      .post('/api/v1/member/recipes')
+      .set('Authorization', `Bearer ${memberToken}`)
+      .send({
+        title: 'Legacy URL Rejected',
+        cookingTimeMinutes: 15,
+        difficulty: 'EASY',
+        imageUrl: 'https://example.com/food.jpg',
+        categoryId,
+        ingredients: [{ name: 'Salt', quantity: 1, unit: 'tsp' }],
+        steps: [{ instruction: 'Mix.' }],
+      })
+      .expect(400);
+
+    // Owner deletes recipe food image & file returns 404 afterwards
+    await request(app.getHttpServer())
+      .delete(`/api/v1/file/food/${recipeId}`)
+      .set('Authorization', `Bearer ${memberToken}`)
+      .expect(200);
+    await request(app.getHttpServer())
+      .get(recipeUploadBody.data.imageUrl)
+      .expect(404);
   });
 });

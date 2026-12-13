@@ -17,8 +17,25 @@ export class ReviewsRepository extends BaseRepository<ReviewModel> {
   findByRecipeId(recipeId: string): Promise<ReviewModel[]> {
     return this.findAll({
       where: { recipeId },
-      include: [{ model: UserModel, attributes: ['id', 'name', 'role'] }],
-      order: [['updatedAt', 'DESC']],
+      include: [
+        {
+          model: UserModel,
+          attributes: ['id', 'name', 'role', 'avatarUrl', 'avatarFileId'],
+        },
+      ],
+      order: [['createdAt', 'ASC']],
+    });
+  }
+
+  findByIdWithUser(id: string): Promise<ReviewModel | null> {
+    return this.findOne({
+      where: { id },
+      include: [
+        {
+          model: UserModel,
+          attributes: ['id', 'name', 'role', 'avatarUrl', 'avatarFileId'],
+        },
+      ],
     });
   }
 

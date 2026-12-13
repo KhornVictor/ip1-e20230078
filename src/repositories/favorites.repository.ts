@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { CategoryModel } from '../resources/database/models/category.model';
 import { FavoriteModel } from '../resources/database/models/favorite.model';
+import { FileModel } from '../resources/database/models/file.model';
 import { RecipeModel } from '../resources/database/models/recipe.model';
 import { UserModel } from '../resources/database/models/user.model';
 import { BaseRepository } from './base.repository';
@@ -23,7 +24,11 @@ export class FavoritesRepository extends BaseRepository<FavoriteModel> {
         {
           model: RecipeModel,
           include: [
-            { model: UserModel, attributes: ['id', 'name', 'role'] },
+            {
+              model: UserModel,
+              attributes: ['id', 'name', 'role', 'avatarUrl', 'avatarFileId'],
+            },
+            { model: FileModel, attributes: ['id', 'url', 'mimetype', 'size'] },
             { model: CategoryModel, attributes: ['id', 'name'] },
           ],
         },

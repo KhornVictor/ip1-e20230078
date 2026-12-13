@@ -1,17 +1,20 @@
 import {
+  AllowNull,
+  BelongsTo,
   Column,
+  CreatedAt,
   DataType,
   Default,
+  ForeignKey,
   HasMany,
   Model,
   PrimaryKey,
   Table,
   Unique,
-  AllowNull,
-  CreatedAt,
   UpdatedAt,
 } from 'sequelize-typescript';
 import { UserRole } from '../../../common/enums/domain.enums';
+import { FileModel } from './file.model';
 import { RecipeModel } from './recipe.model';
 import { ReviewModel } from './review.model';
 import { FavoriteModel } from './favorite.model';
@@ -47,6 +50,25 @@ export class UserModel extends Model {
   @Default(UserRole.USER)
   @Column(DataType.ENUM(...Object.values(UserRole)))
   declare role: UserRole;
+
+  @AllowNull(true)
+  @Column({ type: DataType.STRING(500), field: 'avatar_url' })
+  declare avatarUrl: string | null;
+
+  @ForeignKey(() => FileModel)
+  @AllowNull(true)
+  @Column({
+    type: DataType.UUID,
+    field: 'avatar_file_id',
+    onDelete: 'SET NULL',
+  })
+  declare avatarFileId: string | null;
+
+  @BelongsTo(() => FileModel, {
+    foreignKey: 'avatarFileId',
+    onDelete: 'SET NULL',
+  })
+  declare avatarFile?: FileModel;
 
   @CreatedAt
   @Column({ type: DataType.DATE, field: 'created_at' })

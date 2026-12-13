@@ -6,6 +6,7 @@ import {
   DataType,
   Default,
   ForeignKey,
+  HasMany,
   Model,
   PrimaryKey,
   Table,
@@ -20,9 +21,12 @@ import { RecipeModel } from './recipe.model';
   underscored: true,
   indexes: [
     {
-      unique: true,
-      fields: ['user_id', 'recipe_id'],
-      name: 'reviews_user_recipe_unique',
+      fields: ['recipe_id', 'created_at'],
+      name: 'reviews_recipe_created_idx',
+    },
+    {
+      fields: ['parent_id'],
+      name: 'reviews_parent_id_idx',
     },
   ],
 })
@@ -32,9 +36,9 @@ export class ReviewModel extends Model {
   @Column(DataType.UUID)
   declare id: string;
 
-  @AllowNull(false)
+  @AllowNull(true)
   @Column(DataType.INTEGER)
-  declare rating: number;
+  declare rating: number | null;
 
   @AllowNull(true)
   @Column(DataType.TEXT)
@@ -49,6 +53,11 @@ export class ReviewModel extends Model {
   @AllowNull(false)
   @Column({ type: DataType.UUID, field: 'recipe_id', onDelete: 'CASCADE' })
   declare recipeId: string;
+
+  @ForeignKey(() => ReviewModel)
+  @AllowNull(true)
+  @Column({ type: DataType.UUID, field: 'parent_id', onDelete: 'CASCADE' })
+  declare parentId: string | null;
 
   @CreatedAt
   @Column({ type: DataType.DATE, field: 'created_at' })
@@ -66,4 +75,18 @@ export class ReviewModel extends Model {
     onDelete: 'CASCADE',
   })
   declare recipe?: RecipeModel;
+
+  @BelongsTo(() => ReviewModel, {
+    foreignKey: 'parentId',
+    as: 'parent',
+    onDelete: 'CASCADE',
+  })
+  declare parent?: ReviewModel | null;
+
+  @HasMany(() => ReviewModel, {
+    foreignKey: 'parentId',
+    as: 'replies',
+    onDelete: 'CASCADE',
+  })
+  declare replies?: ReviewModel[];
 }

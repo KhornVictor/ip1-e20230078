@@ -33,7 +33,8 @@ export class FavoritesService {
               description: fav.recipe.description,
               cookingTimeMinutes: fav.recipe.cookingTimeMinutes,
               difficulty: fav.recipe.difficulty,
-              imageUrl: fav.recipe.imageUrl,
+              imageFileId: fav.recipe.imageFileId ?? null,
+              imageUrl: fav.recipe.imageFile?.url ?? null,
               status: fav.recipe.status,
               category: fav.recipe.category
                 ? {

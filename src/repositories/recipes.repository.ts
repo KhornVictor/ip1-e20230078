@@ -6,6 +6,7 @@ import type { RecipeSortOption } from '../common/dto/recipe.dto';
 import { Difficulty, RecipeStatus } from '../common/enums/domain.enums';
 import { CategoryModel } from '../resources/database/models/category.model';
 import { FavoriteModel } from '../resources/database/models/favorite.model';
+import { FileModel } from '../resources/database/models/file.model';
 import { IngredientModel } from '../resources/database/models/ingredient.model';
 import { RecipeStepModel } from '../resources/database/models/recipe-step.model';
 import { RecipeTagModel } from '../resources/database/models/recipe-tag.model';
@@ -39,7 +40,7 @@ export interface CreateRecipeData {
   description: string | null;
   cookingTimeMinutes: number;
   difficulty: Difficulty;
-  imageUrl: string | null;
+  imageFileId?: string | null;
   categoryId: string;
   authorId: string;
   ingredients: Array<{ name: string; quantity: number; unit: string }>;
@@ -52,7 +53,7 @@ export interface UpdateRecipeData {
   description?: string | null;
   cookingTimeMinutes?: number;
   difficulty?: Difficulty;
-  imageUrl?: string | null;
+  imageFileId?: string | null;
   categoryId?: string;
   ingredients?: Array<{ name: string; quantity: number; unit: string }>;
   steps?: Array<{ stepNumber: number; instruction: string }>;
@@ -81,7 +82,11 @@ export class RecipesRepository extends BaseRepository<RecipeModel> {
   async findDetailById(id: string): Promise<RecipeModel | null> {
     return this.model.findByPk(id, {
       include: [
-        { model: UserModel, attributes: ['id', 'name', 'role'] },
+        {
+          model: UserModel,
+          attributes: ['id', 'name', 'role', 'avatarUrl', 'avatarFileId'],
+        },
+        { model: FileModel, attributes: ['id', 'url', 'mimetype', 'size'] },
         { model: CategoryModel, attributes: ['id', 'name', 'description'] },
         { model: IngredientModel, separate: true },
         {
@@ -247,7 +252,11 @@ export class RecipesRepository extends BaseRepository<RecipeModel> {
     const hydrated = await this.model.findAll({
       where: { id: { [Op.in]: orderedPageIds } },
       include: [
-        { model: UserModel, attributes: ['id', 'name', 'role'] },
+        {
+          model: UserModel,
+          attributes: ['id', 'name', 'role', 'avatarUrl', 'avatarFileId'],
+        },
+        { model: FileModel, attributes: ['id', 'url', 'mimetype', 'size'] },
         { model: CategoryModel, attributes: ['id', 'name', 'description'] },
         { model: IngredientModel, separate: true },
         {
@@ -290,7 +299,11 @@ export class RecipesRepository extends BaseRepository<RecipeModel> {
 
     const [reviews, favorites] = await Promise.all([
       this.reviewModel.findAll({
-        where: { recipeId: { [Op.in]: recipeIds } },
+        where: {
+          recipeId: { [Op.in]: recipeIds },
+          parentId: null,
+          rating: { [Op.ne]: null },
+        },
         attributes: ['recipeId', 'rating'],
       }),
       this.favoriteModel.findAll({
@@ -301,6 +314,7 @@ export class RecipesRepository extends BaseRepository<RecipeModel> {
 
     const ratingSums = new Map<string, number>();
     for (const review of reviews) {
+      if (typeof review.rating !== 'number') continue;
       const stats = result.get(review.recipeId);
       if (stats) {
         stats.reviewCount += 1;
@@ -364,7 +378,7 @@ export class RecipesRepository extends BaseRepository<RecipeModel> {
           description: data.description,
           cookingTimeMinutes: data.cookingTimeMinutes,
           difficulty: data.difficulty,
-          imageUrl: data.imageUrl,
+          imageFileId: data.imageFileId ?? null,
           status: RecipeStatus.PUBLISHED,
           categoryId: data.categoryId,
           authorId: data.authorId,
@@ -418,7 +432,8 @@ export class RecipesRepository extends BaseRepository<RecipeModel> {
         scalarPatch.cookingTimeMinutes = data.cookingTimeMinutes;
       if (data.difficulty !== undefined)
         scalarPatch.difficulty = data.difficulty;
-      if (data.imageUrl !== undefined) scalarPatch.imageUrl = data.imageUrl;
+      if (data.imageFileId !== undefined)
+        scalarPatch.imageFileId = data.imageFileId;
       if (data.categoryId !== undefined)
         scalarPatch.categoryId = data.categoryId;
 

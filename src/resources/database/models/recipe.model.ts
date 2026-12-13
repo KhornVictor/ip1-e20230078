@@ -15,6 +15,7 @@ import {
 } from 'sequelize-typescript';
 import { Difficulty, RecipeStatus } from '../../../common/enums/domain.enums';
 import { CategoryModel } from './category.model';
+import { FileModel } from './file.model';
 import { UserModel } from './user.model';
 import { IngredientModel } from './ingredient.model';
 import { RecipeStepModel } from './recipe-step.model';
@@ -51,9 +52,20 @@ export class RecipeModel extends Model {
   @Column(DataType.ENUM(...Object.values(Difficulty)))
   declare difficulty: Difficulty;
 
+  @ForeignKey(() => FileModel)
   @AllowNull(true)
-  @Column({ type: DataType.STRING(500), field: 'image_url' })
-  declare imageUrl: string | null;
+  @Column({
+    type: DataType.UUID,
+    field: 'image_file_id',
+    onDelete: 'SET NULL',
+  })
+  declare imageFileId: string | null;
+
+  @BelongsTo(() => FileModel, {
+    foreignKey: 'imageFileId',
+    onDelete: 'SET NULL',
+  })
+  declare imageFile?: FileModel;
 
   @AllowNull(false)
   @Default(RecipeStatus.PUBLISHED)

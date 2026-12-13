@@ -1,0 +1,211 @@
+[
+  {
+    "id": "99999999-9999-4999-8999-999999999001",
+    "category": "foods",
+    "filename": "seed-food-001.jpg",
+    "originalName": "seed-food-001.jpg",
+    "mimetype": "image/jpeg",
+    "size": 113362,
+    "storagePath": "foods/seed-food-001.jpg",
+    "url": "/api/v1/file/foods/seed-food-001.jpg",
+    "uploadedById": null
+  },
+  {
+    "id": "99999999-9999-4999-8999-999999999002",
+    "category": "foods",
+    "filename": "seed-food-002.jpg",
+    "originalName": "seed-food-002.jpg",
+    "mimetype": "image/jpeg",
+    "size": 101413,
+    "storagePath": "foods/seed-food-002.jpg",
+    "url": "/api/v1/file/foods/seed-food-002.jpg",
+    "uploadedById": null
+  },
+  {
+    "id": "99999999-9999-4999-8999-999999999003",
+    "category": "foods",
+    "filename": "seed-food-003.jpg",
+    "originalName": "seed-food-003.jpg",
+    "mimetype": "image/jpeg",
+    "size": 97768,
+    "storagePath": "foods/seed-food-003.jpg",
+    "url": "/api/v1/file/foods/seed-food-003.jpg",
+    "uploadedById": null
+  },
+  {
+    "id": "99999999-9999-4999-8999-999999999004",
+    "category": "foods",
+    "filename": "seed-food-004.jpg",
+    "originalName": "seed-food-004.jpg",
+    "mimetype": "image/jpeg",
+    "size": 165207,
+    "storagePath": "foods/seed-food-004.jpg",
+    "url": "/api/v1/file/foods/seed-food-004.jpg",
+    "uploadedById": null
+  },
+  {
+    "id": "99999999-9999-4999-8999-999999999005",
+    "category": "foods",
+    "filename": "seed-food-005.jpg",
+    "originalName": "seed-food-005.jpg",
+    "mimetype": "image/jpeg",
+    "size": 196440,
+    "storagePath": "foods/seed-food-005.jpg",
+    "url": "/api/v1/file/foods/seed-food-005.jpg",
+    "uploadedById": null
+  },
+  {
+    "id": "99999999-9999-4999-8999-999999999006",
+    "category": "foods",
+    "filename": "seed-food-006.jpg",
+    "originalName": "seed-food-006.jpg",
+    "mimetype": "image/jpeg",
+    "size": 117619,
+    "storagePath": "foods/seed-food-006.jpg",
+    "url": "/api/v1/file/foods/seed-food-006.jpg",
+    "uploadedById": null
+  },
+  {
+    "id": "99999999-9999-4999-8999-999999999007",
+    "category": "foods",
+    "filename": "seed-food-007.jpg",
+    "originalName": "seed-food-007.jpg",
+    "mimetype": "image/jpeg",
+    "size": 142337,
+    "storagePath": "foods/seed-food-007.jpg",
+    "url": "/api/v1/file/foods/seed-food-007.jpg",
+    "uploadedById": null
+  },
+  {
+    "id": "99999999-9999-4999-8999-999999999008",
+    "category": "foods",
+    "filename": "seed-food-008.jpg",
+    "originalName": "seed-food-008.jpg",
+    "mimetype": "image/jpeg",
+    "size": 109693,
+    "storagePath": "foods/seed-food-008.jpg",
+    "url": "/api/v1/file/foods/seed-food-008.jpg",
+    "uploadedById": null
+  },
+  {
+    "id": "99999999-9999-4999-8999-999999999009",
+    "category": "foods",
+    "filename": "seed-food-009.jpg",
+    "originalName": "seed-food-009.jpg",
+    "mimetype": "image/jpeg",
+    "size": 106203,
+    "storagePath": "foods/seed-food-009.jpg",
+    "url": "/api/v1/file/foods/seed-food-009.jpg",
+    "uploadedById": null
+  },
+  {
+    "id": "99999999-9999-4999-8999-999999999010",
+    "category": "foods",
+    "filename": "seed-food-010.jpg",
+    "originalName": "seed-food-010.jpg",
+    "mimetype": "image/jpeg",
+    "size": 92551,
+    "storagePath": "foods/seed-food-010.jpg",
+    "url": "/api/v1/file/foods/seed-food-010.jpg",
+    "uploadedById": null
+  },
+  {
+    "id": "99999999-9999-4999-8999-999999999011",
+    "category": "foods",
+    "filename": "seed-food-011.jpg",
+    "originalName": "seed-food-011.jpg",
+    "mimetype": "image/jpeg",
+    "size": 291574,
+    "storagePath": "foods/seed-food-011.jpg",
+    "url": "/api/v1/file/foods/seed-food-011.jpg",
+    "uploadedById": null
+  },
+  {
+    "id": "99999999-9999-4999-8999-999999999012",
+    "category": "foods",
+    "filename": "seed-food-012.jpg",
+    "originalName": "seed-food-012.jpg",
+    "mimetype": "image/jpeg",
+    "size": 75336,
+    "storagePath": "foods/seed-food-012.jpg",
+    "url": "/api/v1/file/foods/seed-food-012.jpg",
+    "uploadedById": null
+  },
+  {
+    "id": "99999999-9999-4999-8999-999999999013",
+    "category": "foods",
+    "filename": "seed-food-013.jpg",
+    "originalName": "seed-food-013.jpg",
+    "mimetype": "image/jpeg",
+    "size": 106585,
+    "storagePath": "foods/seed-food-013.jpg",
+    "url": "/api/v1/file/foods/seed-food-013.jpg",
+    "uploadedById": null
+  },
+  {
+    "id": "99999999-9999-4999-8999-999999999014",
+    "category": "foods",
+    "filename": "seed-food-014.jpg",
+    "originalName": "seed-food-014.jpg",
+    "mimetype": "image/jpeg",
+    "size": 285413,
+    "storagePath": "foods/seed-food-014.jpg",
+    "url": "/api/v1/file/foods/seed-food-014.jpg",
+    "uploadedById": null
+  },
+  {
+    "id": "99999999-9999-4999-8999-999999999015",
+    "category": "foods",
+    "filename": "seed-food-015.jpg",
+    "originalName": "seed-food-015.jpg",
+    "mimetype": "image/jpeg",
+    "size": 117926,
+    "storagePath": "foods/seed-food-015.jpg",
+    "url": "/api/v1/file/foods/seed-food-015.jpg",
+    "uploadedById": null
+  },
+  {
+    "id": "99999999-9999-4999-8999-999999999101",
+    "category": "users",
+    "filename": "seed-user-001.jpg",
+    "originalName": "seed-user-001.jpg",
+    "mimetype": "image/jpeg",
+    "size": 24007,
+    "storagePath": "users/seed-user-001.jpg",
+    "url": "/api/v1/file/users/seed-user-001.jpg",
+    "uploadedById": "11111111-1111-4111-8111-111111111001"
+  },
+  {
+    "id": "99999999-9999-4999-8999-999999999102",
+    "category": "users",
+    "filename": "seed-user-002.jpg",
+    "originalName": "seed-user-002.jpg",
+    "mimetype": "image/jpeg",
+    "size": 23192,
+    "storagePath": "users/seed-user-002.jpg",
+    "url": "/api/v1/file/users/seed-user-002.jpg",
+    "uploadedById": "11111111-1111-4111-8111-111111111002"
+  },
+  {
+    "id": "99999999-9999-4999-8999-999999999103",
+    "category": "users",
+    "filename": "seed-user-003.jpg",
+    "originalName": "seed-user-003.jpg",
+    "mimetype": "image/jpeg",
+    "size": 32926,
+    "storagePath": "users/seed-user-003.jpg",
+    "url": "/api/v1/file/users/seed-user-003.jpg",
+    "uploadedById": "11111111-1111-4111-8111-111111111003"
+  },
+  {
+    "id": "99999999-9999-4999-8999-999999999104",
+    "category": "users",
+    "filename": "seed-user-004.jpg",
+    "originalName": "seed-user-004.jpg",
+    "mimetype": "image/jpeg",
+    "size": 30761,
+    "storagePath": "users/seed-user-004.jpg",
+    "url": "/api/v1/file/users/seed-user-004.jpg",
+    "uploadedById": "11111111-1111-4111-8111-111111111004"
+  }
+]

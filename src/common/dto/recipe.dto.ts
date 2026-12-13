@@ -72,9 +72,8 @@ export class CreateRecipeDto {
   difficulty: Difficulty;
 
   @IsOptional()
-  @IsString()
-  @MaxLength(500)
-  imageUrl?: string | null;
+  @IsUUID('all', { message: 'imageFileId must be a valid UUID' })
+  imageFileId?: string | null;
 
   @IsUUID('all', { message: 'categoryId must be a valid UUID' })
   categoryId: string;
@@ -121,9 +120,8 @@ export class UpdateRecipeDto {
   difficulty?: Difficulty;
 
   @IsOptional()
-  @IsString()
-  @MaxLength(500)
-  imageUrl?: string | null;
+  @IsUUID('all', { message: 'imageFileId must be a valid UUID' })
+  imageFileId?: string | null;
 
   @IsOptional()
   @IsUUID('all', { message: 'categoryId must be a valid UUID' })
